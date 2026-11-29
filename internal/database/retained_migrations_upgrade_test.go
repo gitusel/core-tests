@@ -570,13 +570,16 @@ func TestCompactCatalogContainsExactlyRetainedMigrations(t *testing.T) {
 		"20261209_notification_setting_unique",
 		"20261210_email_reply_outbox_pending_index",
 		"20261211_collection_default_sort",
+		"20261212_jira_csv_people",
+		"20261212_postgres_cover_ranked_item_page",
+		"20261213_screen_field_hint",
 	}
 
 	// A fork may carry migrations that upstream has not merged yet. They must
 	// append after the upstream catalog, never interleave with it: an install
 	// that already stamped upstream versions has to keep that order. Any other
 	// tail is a catalog edit that needs its own review.
-	forkOnly := []string{"20261117_intake_graph_delta"}
+	forkOnly := []string{"20261117_intake_graph_delta", "20261118_teams_ticket_mapping"}
 
 	if len(database.Catalog) < len(want) {
 		t.Fatalf("catalog length = %d, want at least %d", len(database.Catalog), len(want))

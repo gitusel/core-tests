@@ -23,7 +23,7 @@ func TestWorkspaceServiceDeleteWithSelfTargetingMetric(t *testing.T) {
 	db := tdb.GetDatabase()
 
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('SLA delete', 'SLAD') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('SLA delete', 'SLAD') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	repo := repository.NewSLARepository(db)

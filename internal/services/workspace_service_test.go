@@ -200,7 +200,7 @@ func TestWorkspaceService_Create(t *testing.T) {
 
 	t.Run("PersistsTimeProject", func(t *testing.T) {
 		var timeProjectID int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO time_projects (name)
 			VALUES ('Workspace default project')
 			RETURNING id
