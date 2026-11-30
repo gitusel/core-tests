@@ -61,7 +61,9 @@ func TestPermissionSnapshotFailsClosedWhenExplicitAssignmentsCannotLoad(t *testi
 
 	wrapped := &failingPermissionQueryDatabase{
 		Database: baseDB,
-		fragment: "SELECT DISTINCT workspace_id, role_id FROM user_workspace_roles",
+		// The snapshot build no longer reads the shared Everyone table; a
+		// per-user assignment load is the path that must still fail closed.
+		fragment: "SELECT workspace_id, role_id FROM user_workspace_roles WHERE user_id",
 	}
 	service, err := NewPermissionService(wrapped, PermissionCacheConfig{
 		TTL: time.Minute, MaxCacheSize: 16, BatchSize: 10,

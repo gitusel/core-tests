@@ -395,7 +395,23 @@ func TestDerivedEveryonePermissions(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Failed to create workspace: %v", err)
 		}
+		// The service no longer rebuilds the Everyone fallback on every snapshot,
+		// so a fixture write must invalidate exactly like a committed mutation.
+		permService.InvalidateActiveWorkspaceCache()
 		return int(fixtureWorkspaceID(t, db, key))
+	}
+
+	// assignRole mirrors the production post-commit boundary: an explicit role
+	// assignment changes implicit Everyone access for the workspace.
+	assignRole := func(t *testing.T, userID, workspaceID, roleID int) {
+		t.Helper()
+		if _, err := db.Exec(`
+			INSERT INTO user_workspace_roles (user_id, workspace_id, role_id, granted_by, granted_at)
+			VALUES (?, ?, ?, ?, ?)
+		`, userID, workspaceID, roleID, 1, time.Now()); err != nil {
+			t.Fatalf("Failed to assign role: %v", err)
+		}
+		permService.OnEveryoneAccessChanged()
 	}
 
 	// Helper to create user
@@ -449,13 +465,7 @@ func TestDerivedEveryonePermissions(t *testing.T) {
 		userB := createUser(t, "noeditor_b", "noeditorB@test.com")
 
 		// Assign Editor to user A only
-		_, err := db.Exec(`
-			INSERT INTO user_workspace_roles (user_id, workspace_id, role_id, granted_by, granted_at)
-			VALUES (?, ?, ?, ?, ?)
-		`, userA, workspaceID, editorRoleID, 1, time.Now())
-		if err != nil {
-			t.Fatalf("Failed to assign Editor: %v", err)
-		}
+		assignRole(t, userA, workspaceID, editorRoleID)
 
 		// User A should have edit (explicit)
 		hasEditA, _ := permService.HasWorkspacePermission(userA, workspaceID, models.PermissionItemEdit)
@@ -483,13 +493,7 @@ func TestDerivedEveryonePermissions(t *testing.T) {
 		userB := createUser(t, "no_ed_tst", "no_ed_tst@test.com")
 
 		// Assign Editor to user A (no Tester assignments)
-		_, err := db.Exec(`
-			INSERT INTO user_workspace_roles (user_id, workspace_id, role_id, granted_by, granted_at)
-			VALUES (?, ?, ?, ?, ?)
-		`, userA, workspaceID, editorRoleID, 1, time.Now())
-		if err != nil {
-			t.Fatalf("Failed to assign Editor: %v", err)
-		}
+		assignRole(t, userA, workspaceID, editorRoleID)
 
 		// User A: has item.edit ✓, test.view ✓ (Editor role includes test.view read-only),
 		// test.execute ✗ (Tester blocked by Editor cascade, no explicit Tester)
@@ -528,13 +532,7 @@ func TestDerivedEveryonePermissions(t *testing.T) {
 		userB := createUser(t, "notester_b", "notesterB@test.com")
 
 		// Assign Tester to user A only
-		_, err := db.Exec(`
-			INSERT INTO user_workspace_roles (user_id, workspace_id, role_id, granted_by, granted_at)
-			VALUES (?, ?, ?, ?, ?)
-		`, userA, workspaceID, testerRoleID, 1, time.Now())
-		if err != nil {
-			t.Fatalf("Failed to assign Tester: %v", err)
-		}
+		assignRole(t, userA, workspaceID, testerRoleID)
 
 		// User B: view ✓, edit ✓ (Editor open), test.view ✓ (Editor includes test.view),
 		// test.execute ✗ (Tester restricted)
@@ -573,13 +571,7 @@ func TestDerivedEveryonePermissions(t *testing.T) {
 		userB := createUser(t, "outsider_b", "outsiderB@test.com")
 
 		// Assign Viewer to user A only
-		_, err := db.Exec(`
-			INSERT INTO user_workspace_roles (user_id, workspace_id, role_id, granted_by, granted_at)
-			VALUES (?, ?, ?, ?, ?)
-		`, userA, workspaceID, viewerRoleID, 1, time.Now())
-		if err != nil {
-			t.Fatalf("Failed to assign Viewer: %v", err)
-		}
+		assignRole(t, userA, workspaceID, viewerRoleID)
 
 		// User A: view ✓ (explicit), edit ✗, test ✗
 		hasViewA, _ := permService.HasWorkspacePermission(userA, workspaceID, models.PermissionItemView)
@@ -610,6 +602,7 @@ func TestDerivedEveryonePermissions(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Failed to create workspace: %v", err)
 		}
+		permService.InvalidateActiveWorkspaceCache()
 		workspaceID := int(fixtureWorkspaceID(t, db, "INACT"))
 		userID := createUser(t, "inactive_user", "inactive@test.com")
 
@@ -633,16 +626,7 @@ func TestDerivedEveryonePermissions(t *testing.T) {
 		}
 
 		// Assign Editor to user2 → Editor becomes restricted
-		_, err := db.Exec(`
-			INSERT INTO user_workspace_roles (user_id, workspace_id, role_id, granted_by, granted_at)
-			VALUES (?, ?, ?, ?, ?)
-		`, user2ID, workspaceID, editorRoleID, 1, time.Now())
-		if err != nil {
-			t.Fatalf("Failed to assign Editor: %v", err)
-		}
-
-		// Reset cache (simulates OnEveryoneAccessChanged)
-		permService.OnEveryoneAccessChanged()
+		assignRole(t, user2ID, workspaceID, editorRoleID)
 
 		// User1 should NO LONGER have item.edit
 		hasEdit1After, _ := permService.HasWorkspacePermission(user1ID, workspaceID, models.PermissionItemEdit)
@@ -657,13 +641,11 @@ func TestDerivedEveryonePermissions(t *testing.T) {
 		}
 
 		// Remove the Editor assignment → Editor becomes open again
-		_, err = db.Exec(`
+		if _, err := db.Exec(`
 			DELETE FROM user_workspace_roles WHERE user_id = ? AND workspace_id = ? AND role_id = ?
-		`, user2ID, workspaceID, editorRoleID)
-		if err != nil {
+		`, user2ID, workspaceID, editorRoleID); err != nil {
 			t.Fatalf("Failed to revoke Editor: %v", err)
 		}
-
 		permService.OnEveryoneAccessChanged()
 
 		// User1 should regain implicit Editor
