@@ -99,7 +99,7 @@ func TestGraphDeltaCursorPerIntakeAcrossTicks(t *testing.T) {
 		t.Fatalf("item type: %v", err)
 	}
 	var channelID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Graph mailbox', 'email', 'inbound', 'enabled', '{}') RETURNING id
 	`).Scan(&channelID); err != nil {
@@ -108,7 +108,7 @@ func TestGraphDeltaCursorPerIntakeAcrossTicks(t *testing.T) {
 	insert := func(folder string) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRowContext(ctx, `
+		if err := db.QueryRowWriteContext(ctx, `
 			INSERT INTO intakes (mailbox_id, folder, workspace_id, item_type_id, status)
 			VALUES (?, ?, ?, ?, 'enabled') RETURNING id
 		`, channelID, folder, data.WorkspaceID, itemTypeID).Scan(&id); err != nil {
@@ -167,7 +167,7 @@ func TestGraphDeltaCursorRetriesOriginalLinkAfterFailedTick(t *testing.T) {
 		t.Fatalf("item type: %v", err)
 	}
 	var channelID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Graph mailbox', 'email', 'inbound', 'enabled', '{}') RETURNING id
 	`).Scan(&channelID); err != nil {
