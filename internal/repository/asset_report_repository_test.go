@@ -14,10 +14,10 @@ func TestAssetReportVisibilityJSONFailsClosedWhenMalformed(t *testing.T) {
 	defer tdb.Close()
 
 	var channelID, assetSetID int
-	if err := tdb.DB.QueryRow(`INSERT INTO channels (name, type, direction, status, config) VALUES ('Portal', 'portal', 'inbound', 'enabled', '{}') RETURNING id`).Scan(&channelID); err != nil {
+	if err := tdb.DB.QueryRowWrite(`INSERT INTO channels (name, type, direction, status, config) VALUES ('Portal', 'portal', 'inbound', 'enabled', '{}') RETURNING id`).Scan(&channelID); err != nil {
 		t.Fatalf("create channel: %v", err)
 	}
-	if err := tdb.DB.QueryRow(`INSERT INTO asset_management_sets (name) VALUES ('Assets') RETURNING id`).Scan(&assetSetID); err != nil {
+	if err := tdb.DB.QueryRowWrite(`INSERT INTO asset_management_sets (name) VALUES ('Assets') RETURNING id`).Scan(&assetSetID); err != nil {
 		t.Fatalf("create asset set: %v", err)
 	}
 

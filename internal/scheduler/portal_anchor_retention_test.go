@@ -23,7 +23,7 @@ func newRetentionSweeperDB(t *testing.T) database.Database {
 func seedSweptChannel(t *testing.T, db database.Database, name, channelType string) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status)
 		VALUES (?, ?, 'inbound', 'enabled') RETURNING id
 	`, name, channelType).Scan(&id); err != nil {
@@ -94,11 +94,11 @@ func TestRetentionSweeperSparesPortalAnchors(t *testing.T) {
 
 	portalChannelID := seedSweptChannel(t, db, "Portal", "portal")
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Retention', 'RET') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Retention', 'RET') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	var itemID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, frac_index)
 		VALUES (?, 990, 'Old portal ticket', '0.5') RETURNING id
 	`, workspaceID).Scan(&itemID); err != nil {
@@ -162,10 +162,10 @@ func TestRetentionSweeperKeepsDeletedItemTombstones(t *testing.T) {
 	ctx := context.Background()
 	channelID := seedSweptChannel(t, db, "Mailbox", "email")
 	var workspaceID, itemID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Tombstone', 'TMB') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Tombstone', 'TMB') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, frac_index)
 		VALUES (?, 991, 'Live item', '0.5') RETURNING id
 	`, workspaceID).Scan(&itemID); err != nil {

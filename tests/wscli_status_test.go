@@ -13,7 +13,7 @@ import (
 func insertWSCLIStatusID(t *testing.T, db database.Database, query string, args ...any) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(query+" RETURNING id", args...).Scan(&id); err != nil {
+	if err := db.QueryRowWrite(query+" RETURNING id", args...).Scan(&id); err != nil {
 		t.Fatalf("insert CLI status fixture: %v\nquery: %s", err, query)
 	}
 	return id

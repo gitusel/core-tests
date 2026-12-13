@@ -260,7 +260,7 @@ func TestPageDiagramService_EnforcesPageViewAndEdit(t *testing.T) {
 	diagram := h.createPage(t, "Permissions", "")
 
 	var viewerID int
-	if err := h.tdb.QueryRow(`
+	if err := h.tdb.QueryRowWrite(`
 		INSERT INTO users (username, email, first_name, last_name, password_hash, is_active)
 		VALUES ('diagram_viewer', 'diagram_viewer@test.com', 'Diagram', 'Viewer', 'hash', true)
 		RETURNING id

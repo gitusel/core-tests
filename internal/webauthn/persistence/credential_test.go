@@ -16,7 +16,7 @@ func TestCredentialStoresRoundTripTheirFixedSchemas(t *testing.T) {
 	defer func() { _ = db.Close() }()
 
 	var userID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active, created_at, updated_at)
 		VALUES (?, ?, ?, ?, true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id
@@ -24,7 +24,7 @@ func TestCredentialStoresRoundTripTheirFixedSchemas(t *testing.T) {
 		t.Fatalf("insert user: %v", err)
 	}
 	var customerID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO portal_customers (name, email)
 		VALUES (?, ?)
 		RETURNING id

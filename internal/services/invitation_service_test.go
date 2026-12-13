@@ -20,7 +20,7 @@ func createInvitedUser(t *testing.T, tdb *testutils.TestDB, email, username stri
 	t.Helper()
 	now := time.Now()
 	var id int
-	err := tdb.QueryRow(`
+	err := tdb.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active, requires_password_reset, email_verified, created_at, updated_at)
 		VALUES (?, ?, 'Test', 'Invited', false, true, false, ?, ?) RETURNING id
 	`, email, username, now, now).Scan(&id)

@@ -289,7 +289,7 @@ func TestCustomerErasure_DeidentifiesOutboxRecipientsAndCancelsPending(t *testin
 		t.Fatalf("load staff user: %v", err)
 	}
 	var channelID int
-	if err := env.db.QueryRow(`INSERT INTO channels (name, type, direction, status) VALUES ('erasure-email', 'email', 'inbound', 'enabled') RETURNING id`).Scan(&channelID); err != nil {
+	if err := env.db.QueryRowWrite(`INSERT INTO channels (name, type, direction, status) VALUES ('erasure-email', 'email', 'inbound', 'enabled') RETURNING id`).Scan(&channelID); err != nil {
 		t.Fatalf("insert channel: %v", err)
 	}
 	seed := []struct {
@@ -391,7 +391,7 @@ func TestCustomerErasure_DeidentifiesTrackingRowsRegardlessOfEmailCase(t *testin
 	customerID := approvalPortalCustomer(t, env, "Case Subject", "case.subject@test.local")
 
 	var channelID int
-	if err := env.db.QueryRow(
+	if err := env.db.QueryRowWrite(
 		`INSERT INTO channels (name, type, direction, status) VALUES ('erasure-case', 'email', 'inbound', 'enabled') RETURNING id`,
 	).Scan(&channelID); err != nil {
 		t.Fatalf("insert channel: %v", err)

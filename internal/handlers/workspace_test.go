@@ -16,7 +16,7 @@ func TestWorkspaceHandlerGet(t *testing.T) {
 	defer tdb.Close()
 
 	var workspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active, created_at, updated_at)
 		VALUES ('Test Workspace', 'TEST', 'Test workspace', true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`).Scan(&workspaceID); err != nil {

@@ -23,7 +23,7 @@ func createTestStatus(t *testing.T, tdb *testutils.TestDB, name string) int {
 		t.Fatalf("Failed to find default status category: %v", err)
 	}
 	var id int64
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO statuses (name, description, category_id, is_default, created_at, updated_at)
 		VALUES (?, '', ?, false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`, name, categoryID).Scan(&id); err != nil {
@@ -58,7 +58,7 @@ func insertItem(t *testing.T, tdb *testutils.TestDB, workspaceID, statusID, work
 		statusArg = statusID
 	}
 	var id int64
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, status_id, frac_index, created_at, updated_at)
 		VALUES (?, ?, 'Test Item', ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`, workspaceID, workspaceItemNumber, statusArg, testutils.NextTestFracIndex()).Scan(&id); err != nil {
@@ -70,7 +70,7 @@ func insertItem(t *testing.T, tdb *testutils.TestDB, workspaceID, statusID, work
 func createMigrationItemType(t *testing.T, tdb *testutils.TestDB, name string, hierarchyLevel int) int {
 	t.Helper()
 	var id int64
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO item_types (
 			name, description, is_default, icon, color, hierarchy_level, sort_order,
 			created_at, updated_at
@@ -87,7 +87,7 @@ func insertTypedItem(t *testing.T, tdb *testutils.TestDB, workspaceID, itemTypeI
 	var id int64
 	// The typed rows are also migration-analysis fixtures (custom item types
 	// staged before any config-set link exists); rank them explicitly.
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO items (
 			workspace_id, workspace_item_number, item_type_id, title, frac_index, created_at, updated_at
 		)
@@ -126,7 +126,7 @@ func TestConfigurationSetRepository_ListWorkspaceIDsForConfigSet(t *testing.T) {
 	wsC := createTestWorkspace(t, tdb, "WS C", "WSC")
 
 	var setID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO configuration_sets (name, description, is_default, created_at, updated_at)
 		VALUES ('Set X', '', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`).Scan(&setID); err != nil {
@@ -173,7 +173,7 @@ func TestConfigurationSetHandler_Update_WorkflowChangeRequiresMigration(t *testi
 	linkStatusToWorkflow(t, tdb, workflowNewID, doneNew)
 
 	var configSetID int64
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO configuration_sets (name, description, is_default, workflow_id, created_at, updated_at)
 		VALUES ('Set X', '', false, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`, workflowOldID).Scan(&configSetID); err != nil {
@@ -228,7 +228,7 @@ func TestConfigurationSetHandler_Update_ItemTypeRemovalRequiresSameLevelMigratio
 	otherLevelTargetID := createMigrationItemType(t, tdb, "Wrong Level Target", 2)
 
 	var configSetID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO configuration_sets (name, description, is_default, created_at, updated_at)
 		VALUES ('Item Type Set', '', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`).Scan(&configSetID); err != nil {
@@ -288,7 +288,7 @@ func TestConfigurationSetHandler_Update_ItemTypeRemovalReportsNoTargetAtHierarch
 	otherLevelTargetID := createMigrationItemType(t, tdb, "Level Two Survivor", 2)
 
 	var configSetID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO configuration_sets (name, description, is_default, created_at, updated_at)
 		VALUES ('No Target Set', '', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`).Scan(&configSetID); err != nil {
@@ -338,7 +338,7 @@ func TestExecuteComprehensiveMigration_AppliesItemTypeRemovalAtomically(t *testi
 	sourceTypeID := createMigrationItemType(t, tdb, "Atomic Source", 3)
 	targetTypeID := createMigrationItemType(t, tdb, "Atomic Target", 3)
 	var configSetID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO configuration_sets (name, description, is_default, created_at, updated_at)
 		VALUES ('Atomic Item Type Set', '', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`).Scan(&configSetID); err != nil {
@@ -396,7 +396,7 @@ func TestExecuteComprehensiveMigration_RejectsCrossHierarchyItemTypeTarget(t *te
 	sourceTypeID := createMigrationItemType(t, tdb, "Cross Level Source", 3)
 	targetTypeID := createMigrationItemType(t, tdb, "Cross Level Target", 2)
 	var configSetID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO configuration_sets (name, description, is_default, created_at, updated_at)
 		VALUES ('Cross Level Set', '', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`).Scan(&configSetID); err != nil {
@@ -612,7 +612,7 @@ func TestExecuteComprehensiveMigration_AttachReturnsConflictOnSourceMismatch(t *
 func insertConfigSet(t *testing.T, tdb *testutils.TestDB, name string, workflowID int) int {
 	t.Helper()
 	var id int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO configuration_sets (name, description, is_default, workflow_id, created_at, updated_at)
 		VALUES (?, '', false, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`, name, workflowID).Scan(&id); err != nil {

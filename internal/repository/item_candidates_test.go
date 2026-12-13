@@ -15,7 +15,7 @@ func TestListOpenCandidatesInWorkspaceReturnsRequesterID(t *testing.T) {
 	db := newItemListTestDB(t, "open-candidates")
 
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active, is_personal)
 		VALUES ('Windshift', 'WI', '', true, false)
 		RETURNING id
@@ -23,7 +23,7 @@ func TestListOpenCandidatesInWorkspaceReturnsRequesterID(t *testing.T) {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	var customerID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO portal_customers (name, email) VALUES ('Pat', 'pat@example.test') RETURNING id
 	`).Scan(&customerID); err != nil {
 		t.Fatalf("insert portal customer: %v", err)
@@ -32,7 +32,7 @@ func TestListOpenCandidatesInWorkspaceReturnsRequesterID(t *testing.T) {
 	insertItem := func(number int, title string, requester *int) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO items (workspace_id, workspace_item_number, title, description, frac_index, creator_portal_customer_id)
 			VALUES (?, ?, ?, 'candidate', ?, ?) RETURNING id
 		`, workspaceID, number, title, testutils.NextTestFracIndex(), requester).Scan(&id); err != nil {

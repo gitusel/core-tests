@@ -52,7 +52,7 @@ func setupPortalIntakeEnv(t *testing.T) *portalIntakeEnv {
 		PortalWorkspaceIDs: []int{workspaceID},
 	})
 	var portalChannelID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config, created_at, updated_at)
 		VALUES ('Support Portal', 'portal', 'inbound', 'enabled', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id
@@ -67,7 +67,7 @@ func setupPortalIntakeEnv(t *testing.T) *portalIntakeEnv {
 	}
 	emailCfgJSON, _ := json.Marshal(emailCfg)
 	var emailChannelID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config, created_at, updated_at)
 		VALUES ('Intake', 'email', 'inbound', 'enabled', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id
@@ -173,7 +173,7 @@ func TestEnsureEmailRequestType_RequiresServedWorkspace(t *testing.T) {
 
 	cfg, _ := json.Marshal(models.ChannelConfig{PortalSlug: "empty"})
 	var portalID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config, created_at, updated_at)
 		VALUES ('Empty Portal', 'portal', 'inbound', 'disabled', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id
@@ -206,7 +206,7 @@ func TestEnsureEmailRequestType_RejectsAmbiguousWorkspace(t *testing.T) {
 
 	cfg, _ := json.Marshal(models.ChannelConfig{PortalSlug: "multi", PortalWorkspaceIDs: []int{wsA, wsB}})
 	var portalID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config, created_at, updated_at)
 		VALUES ('Multi Portal', 'portal', 'inbound', 'disabled', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id

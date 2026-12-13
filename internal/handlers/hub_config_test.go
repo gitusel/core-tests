@@ -23,7 +23,7 @@ func newHubHandlerForTest(t *testing.T, tdb *testutils.TestDB) *HubHandler {
 func seedPortalChannel(t *testing.T, tdb *testutils.TestDB, slug string) int {
 	t.Helper()
 	var channelID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config, public_slug)
 		VALUES (?, 'portal', 'inbound', 'enabled', ?, ?) RETURNING id
 	`, "Portal "+slug, `{"portal_slug":"`+slug+`"}`, slug).Scan(&channelID); err != nil {
@@ -37,7 +37,7 @@ func seedPortalChannel(t *testing.T, tdb *testutils.TestDB, slug string) int {
 func seedRequestType(t *testing.T, tdb *testutils.TestDB, channelID, workspaceID int, name, visibilityGroupIDs string) int {
 	t.Helper()
 	var itemTypeID int
-	if err := tdb.QueryRow(`INSERT INTO item_types (name) VALUES (?) RETURNING id`, name+" type").Scan(&itemTypeID); err != nil {
+	if err := tdb.QueryRowWrite(`INSERT INTO item_types (name) VALUES (?) RETURNING id`, name+" type").Scan(&itemTypeID); err != nil {
 		t.Fatalf("insert item type: %v", err)
 	}
 	var visibility any
@@ -45,7 +45,7 @@ func seedRequestType(t *testing.T, tdb *testutils.TestDB, channelID, workspaceID
 		visibility = visibilityGroupIDs
 	}
 	var requestTypeID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO request_types (channel_id, name, item_type_id, workspace_id, is_active, visibility_group_ids)
 		VALUES (?, ?, ?, ?, true, ?) RETURNING id
 	`, channelID, name, itemTypeID, workspaceID, visibility).Scan(&requestTypeID); err != nil {

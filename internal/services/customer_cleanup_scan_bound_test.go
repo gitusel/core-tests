@@ -34,7 +34,7 @@ func TestCleanupScanBudgetBoundsWork(t *testing.T) {
 	insertTicketHolder := func(i int) {
 		t.Helper()
 		var customerID int64
-		if err := db.QueryRowContext(ctx,
+		if err := db.QueryRowWriteContext(ctx,
 			`INSERT INTO portal_customers (name, email, created_via, created_at) VALUES (?, ?, ?, ?) RETURNING id`,
 			"Intake", fmt.Sprintf("ticketed-%05d@test.local", i), models.CustomerCreatedViaEmailIntake, old,
 		).Scan(&customerID); err != nil {
@@ -55,7 +55,7 @@ func TestCleanupScanBudgetBoundsWork(t *testing.T) {
 		insertTicketHolder(i)
 	}
 	var eligibleID int64
-	if err := db.QueryRowContext(ctx,
+	if err := db.QueryRowWriteContext(ctx,
 		`INSERT INTO portal_customers (name, email, created_via, created_at) VALUES ('Clean', 'clean-after-budget@test.local', ?, ?) RETURNING id`,
 		models.CustomerCreatedViaEmailIntake, old,
 	).Scan(&eligibleID); err != nil {

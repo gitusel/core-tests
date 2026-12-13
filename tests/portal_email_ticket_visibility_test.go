@@ -65,7 +65,7 @@ func TestPortalVisibilityForEmailOriginatedTickets(t *testing.T) {
 			intake = *intakeID
 		}
 		var id int
-		if err := server.DB().QueryRow(`
+		if err := server.DB().QueryRowWrite(`
 			INSERT INTO items (workspace_id, workspace_item_number, title, description, channel_id, intake_id, creator_portal_customer_id, frac_index)
 			VALUES (?, ?, ?, 'sent by email', ?, ?, ?, ?) RETURNING id
 		`, workspaceID, number, title, channelID, intake, creatorID, testutils.NextTestFracIndex()).Scan(&id); err != nil {

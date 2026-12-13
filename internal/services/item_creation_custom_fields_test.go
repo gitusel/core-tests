@@ -79,7 +79,7 @@ func TestEncodeCustomFieldValuesJSON(t *testing.T) {
 func insertServiceCustomField(t *testing.T, tdb *testutils.TestDB, name, fieldType, options string) string {
 	t.Helper()
 	var id int
-	err := tdb.QueryRow(`
+	err := tdb.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type, options, required, display_order, system_default, created_at, updated_at)
 		VALUES (?, ?, ?, FALSE, 1, FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`, name, fieldType, options).Scan(&id)

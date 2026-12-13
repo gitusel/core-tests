@@ -45,13 +45,13 @@ func newSupportMetricsRound2Fixture(t *testing.T) *supportMetricsRound2Fixture {
 	)
 
 	var customerID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO portal_customers (name, email) VALUES ('Metrics Customer', 'metrics-customer@example.test')
 		RETURNING id`).Scan(&customerID); err != nil {
 		t.Fatalf("insert portal customer: %v", err)
 	}
 	var metricID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO sla_metrics (workspace_id, name) VALUES (?, 'First response') RETURNING id`,
 		data.WorkspaceID).Scan(&metricID); err != nil {
 		t.Fatalf("insert sla metric: %v", err)
@@ -68,7 +68,7 @@ func (f *supportMetricsRound2Fixture) insertItem(t *testing.T, createdAt time.Ti
 	t.Helper()
 	round2ItemNumber++
 	var id int
-	if err := f.db.QueryRow(`
+	if err := f.db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description,
 			creator_portal_customer_id, assignee_id, frac_index, created_at, updated_at)
 		VALUES (?, ?, 'ticket', '', ?, ?, ?, ?, ?) RETURNING id

@@ -14,7 +14,7 @@ func TestChannelServiceManagesChannelsAllowsSystemAdminWithoutAssignments(t *tes
 	t.Cleanup(func() { tdb.Close() })
 
 	var userID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES ('channel-admin@example.com', 'channel-admin', 'Channel', 'Admin')
 		RETURNING id

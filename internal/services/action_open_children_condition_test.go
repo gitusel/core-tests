@@ -24,14 +24,14 @@ func TestActionConditionOpenChildCounts(t *testing.T) {
 	// status catalog is infrastructure, not creatable through the item API.
 	var completedStatusID int
 	var completedCategoryID int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO status_categories (name, color, is_default, is_completed)
 		VALUES ('Done Category', '#22c55e', false, true) RETURNING id
 	`).Scan(&completedCategoryID)
 	if err != nil {
 		t.Fatalf("seed completed category: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO statuses (name, category_id, is_default)
 		VALUES ('Done (GH267)', ?, false) RETURNING id
 	`, completedCategoryID).Scan(&completedStatusID); err != nil {

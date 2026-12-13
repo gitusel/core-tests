@@ -37,7 +37,7 @@ func TestSupportMetricsOrganisationSegmentHidesRestrictedOrgs(t *testing.T) {
 	insertOrg := func(name string) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`INSERT INTO customer_organisations (name) VALUES (?) RETURNING id`, name).Scan(&id); err != nil {
+		if err := db.QueryRowWrite(`INSERT INTO customer_organisations (name) VALUES (?) RETURNING id`, name).Scan(&id); err != nil {
 			t.Fatalf("insert org %s: %v", name, err)
 		}
 		return id
@@ -61,7 +61,7 @@ func TestSupportMetricsOrganisationSegmentHidesRestrictedOrgs(t *testing.T) {
 	insertCustomer := func(email string, orgID int) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO portal_customers (name, email, customer_organisation_id)
 			VALUES (?, ?, ?) RETURNING id
 		`, email, email, orgID).Scan(&id); err != nil {

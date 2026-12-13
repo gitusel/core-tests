@@ -26,14 +26,14 @@ type assetCFSanitizeFixture struct {
 func newAssetCFSanitizeFixture(t *testing.T, tdb *testutils.TestDB) assetCFSanitizeFixture {
 	t.Helper()
 	var setID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO asset_management_sets (name, created_at, updated_at)
 		VALUES ('WI-319 set', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`).Scan(&setID); err != nil {
 		t.Fatalf("insert asset set: %v", err)
 	}
 	var typeID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO asset_types (set_id, name, created_at, updated_at)
 		VALUES (?, 'Laptop', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`, setID).Scan(&typeID); err != nil {
@@ -42,7 +42,7 @@ func newAssetCFSanitizeFixture(t *testing.T, tdb *testutils.TestDB) assetCFSanit
 
 	insertField := func(name, fieldType string) string {
 		var cfID int
-		if err := tdb.QueryRow(`
+		if err := tdb.QueryRowWrite(`
 			INSERT INTO custom_field_definitions (name, field_type, required, display_order, system_default, created_at, updated_at)
 			VALUES (?, ?, FALSE, 1, FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 		`, name, fieldType).Scan(&cfID); err != nil {

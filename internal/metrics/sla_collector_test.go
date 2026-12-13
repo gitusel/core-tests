@@ -15,12 +15,12 @@ func TestSLAJobCollectorReportsPendingAndFailed(t *testing.T) {
 	t.Cleanup(func() { _ = db.Close() })
 
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('SLA metrics', 'SLAM') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('SLA metrics', 'SLAM') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	insertJob := func(name, state string) {
 		var metricID int
-		if err := db.QueryRow(`INSERT INTO sla_metrics (workspace_id, name, display_format, is_active, import_status, position)
+		if err := db.QueryRowWrite(`INSERT INTO sla_metrics (workspace_id, name, display_format, is_active, import_status, position)
 			VALUES (?, ?, 'time', TRUE, 'native', 0) RETURNING id`, workspaceID, name).Scan(&metricID); err != nil {
 			t.Fatalf("insert metric: %v", err)
 		}
@@ -63,11 +63,11 @@ func TestSLAJobCollectorCachesWithinInterval(t *testing.T) {
 	t.Cleanup(func() { _ = db.Close() })
 
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('SLA metrics', 'SLAM') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('SLA metrics', 'SLAM') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	var metricID int
-	if err := db.QueryRow(`INSERT INTO sla_metrics (workspace_id, name, display_format, is_active, import_status, position)
+	if err := db.QueryRowWrite(`INSERT INTO sla_metrics (workspace_id, name, display_format, is_active, import_status, position)
 		VALUES (?, 'Metric', 'time', TRUE, 'native', 0) RETURNING id`, workspaceID).Scan(&metricID); err != nil {
 		t.Fatalf("insert metric: %v", err)
 	}

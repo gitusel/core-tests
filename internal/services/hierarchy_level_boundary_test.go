@@ -27,7 +27,7 @@ func TestUpwardHierarchyWalksStopAfterLevelZero(t *testing.T) {
 	}
 
 	var projectID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO time_projects (name, status)
 		VALUES ('Project above level zero', 'Active')
 		RETURNING id

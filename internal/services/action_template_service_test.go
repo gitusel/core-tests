@@ -20,7 +20,7 @@ func TestApplyActionTemplateRollsBackOnGraphWriteFailure(t *testing.T) {
 		t.Fatalf("Initialize: %v", err)
 	}
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active, is_personal)
 		VALUES ('Templates', 'TPL', '', true, false) RETURNING id
 	`).Scan(&workspaceID); err != nil {

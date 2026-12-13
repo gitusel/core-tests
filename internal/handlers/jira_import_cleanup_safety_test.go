@@ -86,7 +86,7 @@ func TestDeleteImportedDataPreservesReusedEntitiesAndStoresValidResultJSON(t *te
 	insertJiraImportJob(t, tdb.Database, "job-cleanup-safety", "connection-cleanup", "completed", []string{"SAFE"})
 
 	var timeProjectID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO time_projects (name, status, active)
 		VALUES ('Existing time project', 'Active', true)
 		RETURNING id
@@ -94,7 +94,7 @@ func TestDeleteImportedDataPreservesReusedEntitiesAndStoresValidResultJSON(t *te
 		t.Fatalf("insert reused time project: %v", err)
 	}
 	var workspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, time_project_id)
 		VALUES ('Existing workspace', 'SAFE', ?)
 		RETURNING id
@@ -102,7 +102,7 @@ func TestDeleteImportedDataPreservesReusedEntitiesAndStoresValidResultJSON(t *te
 		t.Fatalf("insert reused workspace: %v", err)
 	}
 	var statusID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO statuses (name, category_id)
 		VALUES ('Existing cleanup status', 1)
 		RETURNING id
@@ -110,7 +110,7 @@ func TestDeleteImportedDataPreservesReusedEntitiesAndStoresValidResultJSON(t *te
 		t.Fatalf("insert reused status: %v", err)
 	}
 	var itemTypeID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO item_types (name)
 		VALUES ('Existing cleanup item type')
 		RETURNING id
@@ -118,7 +118,7 @@ func TestDeleteImportedDataPreservesReusedEntitiesAndStoresValidResultJSON(t *te
 		t.Fatalf("insert reused item type: %v", err)
 	}
 	var reusedFieldID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type)
 		VALUES ('Existing cleanup field', 'text')
 		RETURNING id
@@ -126,7 +126,7 @@ func TestDeleteImportedDataPreservesReusedEntitiesAndStoresValidResultJSON(t *te
 		t.Fatalf("insert reused custom field: %v", err)
 	}
 	var unknownFieldID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type)
 		VALUES ('Unknown provenance field', 'text')
 		RETURNING id
@@ -134,7 +134,7 @@ func TestDeleteImportedDataPreservesReusedEntitiesAndStoresValidResultJSON(t *te
 		t.Fatalf("insert unknown-provenance custom field: %v", err)
 	}
 	var createdFieldID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type)
 		VALUES ('Created cleanup field', 'text')
 		RETURNING id
@@ -142,7 +142,7 @@ func TestDeleteImportedDataPreservesReusedEntitiesAndStoresValidResultJSON(t *te
 		t.Fatalf("insert created custom field: %v", err)
 	}
 	var reusedScreenID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO screens (name, description)
 		VALUES ('Existing cleanup screen', '')
 		RETURNING id
@@ -150,7 +150,7 @@ func TestDeleteImportedDataPreservesReusedEntitiesAndStoresValidResultJSON(t *te
 		t.Fatalf("insert reused screen: %v", err)
 	}
 	var createdScreenID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO screens (name, description)
 		VALUES ('Created cleanup screen', '')
 		RETURNING id
@@ -595,7 +595,7 @@ func TestEnsureJiraWorkspaceCreatesAliasWithoutChangingExistingWorkspace(t *test
 	insertJiraImportConnection(t, tdb.Database, "connection-create-alias")
 	insertJiraImportJob(t, tdb.Database, "job-create-alias", "connection-create-alias", "running", []string{"APP"})
 	var existingID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key)
 		VALUES ('Existing application', 'APP')
 		RETURNING id

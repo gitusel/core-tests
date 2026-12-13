@@ -22,7 +22,7 @@ func TestAttachConfigurationSetIsAtomic(t *testing.T) {
 
 	insertSet := func(name string) int {
 		var id int
-		if err := db.QueryRow(`INSERT INTO configuration_sets (name) VALUES (?) RETURNING id`, name).Scan(&id); err != nil {
+		if err := db.QueryRowWrite(`INSERT INTO configuration_sets (name) VALUES (?) RETURNING id`, name).Scan(&id); err != nil {
 			t.Fatalf("insert configuration set %q: %v", name, err)
 		}
 		return id

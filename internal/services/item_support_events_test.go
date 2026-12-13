@@ -50,10 +50,10 @@ func newItemSupportEventsEnv(t *testing.T) *itemSupportEventsEnv {
 	portalCustID := insertID(`INSERT INTO portal_customers (name, email) VALUES ('Customer', 'cust@example.com')`)
 
 	var openCatID, doneCatID int64
-	if err := db.QueryRow(`INSERT INTO status_categories (name, color, is_completed) VALUES ('Facts Open', '#3b82f6', false) RETURNING id`).Scan(&openCatID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO status_categories (name, color, is_completed) VALUES ('Facts Open', '#3b82f6', false) RETURNING id`).Scan(&openCatID); err != nil {
 		t.Fatalf("insert open category: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO status_categories (name, color, is_completed) VALUES ('Facts Done', '#22c55e', true) RETURNING id`).Scan(&doneCatID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO status_categories (name, color, is_completed) VALUES ('Facts Done', '#22c55e', true) RETURNING id`).Scan(&doneCatID); err != nil {
 		t.Fatalf("insert done category: %v", err)
 	}
 	openStatus := insertID(`INSERT INTO statuses (name, category_id) VALUES ('Facts Open S', ?)`, openCatID)

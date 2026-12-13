@@ -116,7 +116,7 @@ func seed(t *testing.T, db database.Database, table string, values map[string]an
 	var id int64
 	q := fmt.Sprintf("INSERT INTO %s (%s) VALUES (%s) RETURNING id",
 		table, strings.Join(names, ", "), strings.Join(holders, ", "))
-	if err := db.QueryRow(q, args...).Scan(&id); err != nil {
+	if err := db.QueryRowWrite(q, args...).Scan(&id); err != nil {
 		t.Fatalf("seed %s: %v", table, err)
 	}
 	return id

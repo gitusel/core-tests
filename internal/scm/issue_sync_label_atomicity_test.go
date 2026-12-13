@@ -19,21 +19,21 @@ func createIssueSyncConfig(t *testing.T, db database.Database, workspaceID int) 
 	t.Helper()
 
 	var providerID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO scm_providers (slug, name, provider_type, auth_method, enabled)
 		VALUES (?, ?, 'github', 'pat', true) RETURNING id
 	`, "issue-sync-atomicity", "Issue Sync Atomicity").Scan(&providerID); err != nil {
 		t.Fatalf("create SCM provider: %v", err)
 	}
 	var connectionID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspace_scm_connections (workspace_id, scm_provider_id, enabled)
 		VALUES (?, ?, true) RETURNING id
 	`, workspaceID, providerID).Scan(&connectionID); err != nil {
 		t.Fatalf("create SCM connection: %v", err)
 	}
 	var repositoryID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspace_repositories (
 			workspace_scm_connection_id, repository_external_id, repository_name, repository_url
 		) VALUES (?, 'atomicity', 'windshift/atomicity', 'https://example.com/windshift/atomicity') RETURNING id
@@ -41,7 +41,7 @@ func createIssueSyncConfig(t *testing.T, db database.Database, workspaceID int) 
 		t.Fatalf("create workspace repository: %v", err)
 	}
 	var configID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO issue_sync_configs (workspace_repository_id, sync_enabled)
 		VALUES (?, true) RETURNING id
 	`, repositoryID).Scan(&configID); err != nil {
@@ -55,7 +55,7 @@ func createIssueSyncTracking(t *testing.T, db database.Database, workspaceID, it
 	configID := createIssueSyncConfig(t, db, workspaceID)
 
 	var syncItemID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO issue_sync_items (
 			issue_sync_config_id, item_id, github_issue_number, github_issue_id, github_issue_url
 		) VALUES (?, ?, 1, 101, 'https://example.com/windshift/atomicity/issues/1') RETURNING id

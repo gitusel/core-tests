@@ -20,7 +20,7 @@ func TestOnCallScheduleAdministrationEmitsAudit(t *testing.T) {
 	// Grant teams.manage through the permission repository.
 	newServiceSetup(t, tdb).GrantGlobal(data.UserID, "teams.manage")
 	var teamID int
-	if err := tdb.QueryRow(`INSERT INTO teams (name, created_by) VALUES ('Audit On-call Team', ?) RETURNING id`, data.UserID).Scan(&teamID); err != nil {
+	if err := tdb.QueryRowWrite(`INSERT INTO teams (name, created_by) VALUES ('Audit On-call Team', ?) RETURNING id`, data.UserID).Scan(&teamID); err != nil {
 		t.Fatalf("create team: %v", err)
 	}
 

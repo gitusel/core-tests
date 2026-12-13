@@ -124,7 +124,7 @@ func TestBindingService_CreateStudioProfileGrantsEditorInRestrictedWorkspace(t *
 				}
 			case "group":
 				var groupID int
-				if err := st.DB.QueryRow(`INSERT INTO groups (name, is_active) VALUES ('agent-editors', true) RETURNING id`).Scan(&groupID); err != nil {
+				if err := st.DB.QueryRowWrite(`INSERT INTO groups (name, is_active) VALUES ('agent-editors', true) RETURNING id`).Scan(&groupID); err != nil {
 					t.Fatalf("create restriction group: %v", err)
 				}
 				if _, err := st.DB.Exec(`

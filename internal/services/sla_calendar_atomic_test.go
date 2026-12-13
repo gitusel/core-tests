@@ -22,7 +22,7 @@ func TestCalendarUpdateRollsBackWhenRecalculationEnqueueFails(t *testing.T) {
 	t.Cleanup(func() { _ = tdb.Close() })
 	db := tdb.GetDatabase()
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('SLA calendar atomic', 'SCAA') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('SLA calendar atomic', 'SCAA') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	repo := repository.NewSLARepository(db)
@@ -82,13 +82,13 @@ func TestTeamCalendarUpdateInvalidatesBoundWorkspaceConfigurations(t *testing.T)
 	t.Cleanup(func() { _ = tdb.Close() })
 	db := tdb.GetDatabase()
 	var firstWorkspaceID, secondWorkspaceID, teamID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('First SLA workspace', 'FSLW') RETURNING id`).Scan(&firstWorkspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('First SLA workspace', 'FSLW') RETURNING id`).Scan(&firstWorkspaceID); err != nil {
 		t.Fatalf("insert first workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Second SLA workspace', 'SSLW') RETURNING id`).Scan(&secondWorkspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Second SLA workspace', 'SSLW') RETURNING id`).Scan(&secondWorkspaceID); err != nil {
 		t.Fatalf("insert second workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO teams (name) VALUES ('Shared SLA team') RETURNING id`).Scan(&teamID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO teams (name) VALUES ('Shared SLA team') RETURNING id`).Scan(&teamID); err != nil {
 		t.Fatalf("insert team: %v", err)
 	}
 	repo := repository.NewSLARepository(db)

@@ -17,7 +17,7 @@ func TestRegistrationSessionRequiresMatchingUserAndIsConsumedOnce(t *testing.T) 
 	defer func() { _ = db.Close() }()
 
 	var otherUserID int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active, created_at, updated_at)
 		VALUES (?, ?, ?, ?, true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id

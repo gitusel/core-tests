@@ -23,29 +23,29 @@ func newRequestFieldValidationDB(t *testing.T) (database.Database, int, int, int
 	}
 
 	var channelID, workspaceID, itemTypeID, selectFieldID, multiselectFieldID, requestTypeID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('form', 'form', 'inbound', 'enabled', '{}') RETURNING id
 	`).Scan(&channelID); err != nil {
 		t.Fatalf("insert channel: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Requests', 'REQX') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Requests', 'REQX') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	if _, err := db.ExecWrite(`UPDATE channels SET config = ? WHERE id = ?`, fmt.Sprintf(`{"form_workspace_ids":[%d]}`, workspaceID), channelID); err != nil {
 		t.Fatalf("configure channel workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO item_types (name) VALUES ('Request Field Test Type') RETURNING id`).Scan(&itemTypeID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO item_types (name) VALUES ('Request Field Test Type') RETURNING id`).Scan(&itemTypeID); err != nil {
 		t.Fatalf("insert item type: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type, options)
 		VALUES ('request-field-select', 'select', '{"next_id":3,"items":[{"id":1,"label":"One"},{"id":2,"label":"Two"}]}')
 		RETURNING id
 	`).Scan(&selectFieldID); err != nil {
 		t.Fatalf("insert select custom field: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type, options)
 		VALUES ('request-field-multiselect', 'multiselect', '{"next_id":3,"items":[{"id":1,"label":"One"},{"id":2,"label":"Two"}]}')
 		RETURNING id
@@ -53,10 +53,10 @@ func newRequestFieldValidationDB(t *testing.T) (database.Database, int, int, int
 		t.Fatalf("insert multiselect custom field: %v", err)
 	}
 	var configSetID, screenID int
-	if err := db.QueryRow(`INSERT INTO configuration_sets (name) VALUES ('Request Field Test Config') RETURNING id`).Scan(&configSetID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO configuration_sets (name) VALUES ('Request Field Test Config') RETURNING id`).Scan(&configSetID); err != nil {
 		t.Fatalf("insert configuration set: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO screens (name) VALUES ('Request Field Test Screen') RETURNING id`).Scan(&screenID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO screens (name) VALUES ('Request Field Test Screen') RETURNING id`).Scan(&screenID); err != nil {
 		t.Fatalf("insert screen: %v", err)
 	}
 	if _, err := db.ExecWrite(`INSERT INTO workspace_configuration_sets (workspace_id, configuration_set_id) VALUES (?, ?)`, workspaceID, configSetID); err != nil {
@@ -70,7 +70,7 @@ func newRequestFieldValidationDB(t *testing.T) (database.Database, int, int, int
 			t.Fatalf("insert screen field %d: %v", fieldID, err)
 		}
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO request_types (channel_id, name, item_type_id, workspace_id, is_active)
 		VALUES (?, 'Request Field Validation', ?, ?, true) RETURNING id
 	`, channelID, itemTypeID, workspaceID).Scan(&requestTypeID); err != nil {

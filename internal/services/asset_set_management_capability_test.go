@@ -17,7 +17,7 @@ func TestManagesAssetSetsIncludesSetAdministrators(t *testing.T) {
 	data := tdb.SeedTestData(t)
 
 	var userID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES ('set-admin@example.com', 'set-admin', 'Set', 'Admin') RETURNING id
 	`).Scan(&userID); err != nil {
@@ -25,7 +25,7 @@ func TestManagesAssetSetsIncludesSetAdministrators(t *testing.T) {
 	}
 
 	var setID int
-	if err := db.QueryRow(`INSERT INTO asset_management_sets (name) VALUES ('Managed set') RETURNING id`).Scan(&setID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO asset_management_sets (name) VALUES ('Managed set') RETURNING id`).Scan(&setID); err != nil {
 		t.Fatalf("create asset set: %v", err)
 	}
 	var adminRoleID int

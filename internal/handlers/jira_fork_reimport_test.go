@@ -110,7 +110,7 @@ func TestForcedJiraReimportIntoNewWorkspaceForksSubresources(t *testing.T) {
 func createJiraForkWorkspace(t *testing.T, db database.Database) int {
 	t.Helper()
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active)
 		VALUES ('Jira Fork Target', 'FRK', true)
 		RETURNING id
@@ -195,10 +195,10 @@ func TestJiraPartialForkRetryDoesNotMoveOriginalSubresources(t *testing.T) {
 	}
 
 	var customerOrgID, timeProjectID int
-	if err := db.QueryRow(`INSERT INTO customer_organisations (name) VALUES ('Fork Customer') RETURNING id`).Scan(&customerOrgID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO customer_organisations (name) VALUES ('Fork Customer') RETURNING id`).Scan(&customerOrgID); err != nil {
 		t.Fatalf("create customer organisation: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO time_projects (name, status, active, customer_id)
 		VALUES ('Fork project', 'Active', true, ?)
 		RETURNING id

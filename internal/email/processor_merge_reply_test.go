@@ -23,11 +23,11 @@ func TestFindParentItemRoutesReplyAfterMerge(t *testing.T) {
 	db := tdb.GetDatabase()
 
 	var channelID int
-	if err := db.QueryRow(`INSERT INTO channels (name, type, direction) VALUES ('Mailbox', 'email', 'inbound') RETURNING id`).Scan(&channelID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO channels (name, type, direction) VALUES ('Mailbox', 'email', 'inbound') RETURNING id`).Scan(&channelID); err != nil {
 		t.Fatalf("insert channel: %v", err)
 	}
 	var customerID int
-	if err := db.QueryRow(`INSERT INTO portal_customers (name, email) VALUES ('Customer', 'customer@example.com') RETURNING id`).Scan(&customerID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO portal_customers (name, email) VALUES ('Customer', 'customer@example.com') RETURNING id`).Scan(&customerID); err != nil {
 		t.Fatalf("insert customer: %v", err)
 	}
 
@@ -36,7 +36,7 @@ func TestFindParentItemRoutesReplyAfterMerge(t *testing.T) {
 	newItem := func(number int, title string) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO items (workspace_id, workspace_item_number, title, description, channel_id, creator_portal_customer_id, frac_index)
 			VALUES (?, ?, ?, '', ?, ?, ?) RETURNING id
 		`, data.WorkspaceID, number, title, channelID, customerID, testutils.NextTestFracIndex()).Scan(&id); err != nil {

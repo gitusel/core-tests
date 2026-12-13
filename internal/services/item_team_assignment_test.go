@@ -17,7 +17,7 @@ import (
 func seedAssignmentTeam(t *testing.T, tdb *testutils.TestDB, name string, active bool) models.Team {
 	t.Helper()
 	var id int
-	if err := tdb.QueryRow(
+	if err := tdb.QueryRowWrite(
 		`INSERT INTO teams (name, description, is_active) VALUES (?, '', ?) RETURNING id`,
 		name, active,
 	).Scan(&id); err != nil {

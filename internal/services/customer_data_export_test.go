@@ -213,7 +213,7 @@ func TestCustomerDataExport_IncludesTrackingRowsRegardlessOfEmailCase(t *testing
 	customerID := approvalPortalCustomer(t, env, "Case Export Subject", "case.export@test.local")
 
 	var channelID int
-	if err := env.db.QueryRow(
+	if err := env.db.QueryRowWrite(
 		`INSERT INTO channels (name, type, direction, status) VALUES ('export-case', 'email', 'inbound', 'enabled') RETURNING id`,
 	).Scan(&channelID); err != nil {
 		t.Fatalf("insert channel: %v", err)
@@ -268,7 +268,7 @@ func TestCustomerDataExport_ScopesWorkspaceSections(t *testing.T) {
 
 	// Hidden workspace content: a second workspace the caller cannot read.
 	var hiddenWorkspaceID int
-	if err := env.db.QueryRow(
+	if err := env.db.QueryRowWrite(
 		`INSERT INTO workspaces (name, key) VALUES ('Hidden export workspace', 'HEX') RETURNING id`,
 	).Scan(&hiddenWorkspaceID); err != nil {
 		t.Fatalf("insert hidden workspace: %v", err)

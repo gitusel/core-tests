@@ -18,31 +18,31 @@ func TestIsPriorityAllowedInWorkspaceHonorsConfigurationSet(t *testing.T) {
 	}
 
 	var unrestrictedWorkspaceID, restrictedWorkspaceID, defaultPrioritiesWorkspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Unrestricted', 'UPR') RETURNING id`).Scan(&unrestrictedWorkspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Unrestricted', 'UPR') RETURNING id`).Scan(&unrestrictedWorkspaceID); err != nil {
 		t.Fatalf("insert unrestricted workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Restricted', 'RPR') RETURNING id`).Scan(&restrictedWorkspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Restricted', 'RPR') RETURNING id`).Scan(&restrictedWorkspaceID); err != nil {
 		t.Fatalf("insert restricted workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Default priorities', 'DPR') RETURNING id`).Scan(&defaultPrioritiesWorkspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Default priorities', 'DPR') RETURNING id`).Scan(&defaultPrioritiesWorkspaceID); err != nil {
 		t.Fatalf("insert default-priorities workspace: %v", err)
 	}
 
 	var configSetID, allowedPriorityID, blockedPriorityID int
-	if err := db.QueryRow(`INSERT INTO configuration_sets (name) VALUES ('Priority test') RETURNING id`).Scan(&configSetID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO configuration_sets (name) VALUES ('Priority test') RETURNING id`).Scan(&configSetID); err != nil {
 		t.Fatalf("insert config set: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO priorities (name) VALUES ('Allowed priority') RETURNING id`).Scan(&allowedPriorityID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO priorities (name) VALUES ('Allowed priority') RETURNING id`).Scan(&allowedPriorityID); err != nil {
 		t.Fatalf("insert allowed priority: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO priorities (name) VALUES ('Blocked priority') RETURNING id`).Scan(&blockedPriorityID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO priorities (name) VALUES ('Blocked priority') RETURNING id`).Scan(&blockedPriorityID); err != nil {
 		t.Fatalf("insert blocked priority: %v", err)
 	}
 	if _, err := db.ExecWrite(`INSERT INTO workspace_configuration_sets (workspace_id, configuration_set_id) VALUES (?, ?)`, restrictedWorkspaceID, configSetID); err != nil {
 		t.Fatalf("attach config set: %v", err)
 	}
 	var emptyConfigSetID int
-	if err := db.QueryRow(`INSERT INTO configuration_sets (name) VALUES ('Default priorities test') RETURNING id`).Scan(&emptyConfigSetID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO configuration_sets (name) VALUES ('Default priorities test') RETURNING id`).Scan(&emptyConfigSetID); err != nil {
 		t.Fatalf("insert empty config set: %v", err)
 	}
 	if _, err := db.ExecWrite(`INSERT INTO workspace_configuration_sets (workspace_id, configuration_set_id) VALUES (?, ?)`, defaultPrioritiesWorkspaceID, emptyConfigSetID); err != nil {

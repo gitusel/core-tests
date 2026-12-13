@@ -84,7 +84,7 @@ func TestItemDeletionApplicationService_RequiresDeletePermissionAndEmitsCascadeO
 	childID := int(childID64)
 
 	var viewerID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO users (username, email, first_name, last_name, password_hash, is_active)
 		VALUES ('delete_viewer', 'delete_viewer@test.com', 'Delete', 'Viewer', 'hash', true)
 		RETURNING id

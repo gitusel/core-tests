@@ -60,7 +60,7 @@ func createItemWithComments(t *testing.T, server *TestServer, workspaceID int, c
 func seedOutboxReceipt(t *testing.T, server *TestServer, channelID, itemID int) int {
 	t.Helper()
 	var receiptID int
-	if err := server.DB().QueryRow(`
+	if err := server.DB().QueryRowWrite(`
 		INSERT INTO email_reply_outbox (
 			kind, comment_id, channel_id, item_id, to_email, to_name, subject,
 			html_body, text_body, message_id, in_reply_to, references_json,

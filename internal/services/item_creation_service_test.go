@@ -23,7 +23,7 @@ func TestItemCreationServiceValidatesAssignee(t *testing.T) {
 	data := tdb.SeedTestData(t)
 
 	var inactiveUserID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active)
 		VALUES ('inactive-assignee@example.test', 'inactive-assignee', 'Inactive', 'Assignee', false)
 		RETURNING id
@@ -31,7 +31,7 @@ func TestItemCreationServiceValidatesAssignee(t *testing.T) {
 		t.Fatalf("create inactive user: %v", err)
 	}
 	var deniedUserID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active)
 		VALUES ('denied-assignee@example.test', 'denied-assignee', 'Denied', 'Assignee', true)
 		RETURNING id
@@ -39,7 +39,7 @@ func TestItemCreationServiceValidatesAssignee(t *testing.T) {
 		t.Fatalf("create denied user: %v", err)
 	}
 	var unboundAgentID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active, is_agent)
 		VALUES ('unbound-assignee@agents.test', 'unbound-assignee', 'Unbound', 'Agent', true, true)
 		RETURNING id

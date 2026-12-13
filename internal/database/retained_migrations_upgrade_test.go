@@ -603,7 +603,7 @@ func TestCompactCatalogContainsExactlyRetainedMigrations(t *testing.T) {
 	// append after the upstream catalog, never interleave with it: an install
 	// that already stamped upstream versions has to keep that order. Any other
 	// tail is a catalog edit that needs its own review.
-	forkOnly := []string{"20261117_intake_graph_delta", "20261118_teams_ticket_mapping", "20261214_teams_thread_mapping_key"}
+	forkOnly := []string{"20261117_intake_graph_delta", "20261118_teams_ticket_mapping", "20261214_teams_thread_mapping_key", "20261215_teams_channel_state"}
 
 	if len(database.Catalog) < len(want) {
 		t.Fatalf("catalog length = %d, want at least %d", len(database.Catalog), len(want))

@@ -72,7 +72,7 @@ func TestSCIMGroupReplacementAndPatchInvalidateRemovedMember(t *testing.T) {
 	tdb := testutils.CreateTestDB(t, true)
 	db := tdb.GetDatabase()
 	var actorID int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active, scim_managed)
 		VALUES ('removed@example.test', 'removed', 'Removed', 'Member', true, true)
 		RETURNING id
@@ -81,7 +81,7 @@ func TestSCIMGroupReplacementAndPatchInvalidateRemovedMember(t *testing.T) {
 		t.Fatalf("insert actor: %v", err)
 	}
 	var workspaceID int
-	err = db.QueryRow(`
+	err = db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active, is_personal)
 		VALUES ('SCIM Cache', 'SCIMC', true, false)
 		RETURNING id

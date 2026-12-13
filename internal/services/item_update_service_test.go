@@ -83,7 +83,7 @@ func TestItemUpdateService(t *testing.T) {
 
 	t.Run("UpdateItemWorkspace_Rejected", func(t *testing.T) {
 		var destinationWorkspaceID int
-		if err := tdb.QueryRow(`INSERT INTO workspaces (name, key, active) VALUES ('Blocked destination', 'BLOCKED', true) RETURNING id`).Scan(&destinationWorkspaceID); err != nil {
+		if err := tdb.QueryRowWrite(`INSERT INTO workspaces (name, key, active) VALUES ('Blocked destination', 'BLOCKED', true) RETURNING id`).Scan(&destinationWorkspaceID); err != nil {
 			t.Fatalf("create destination workspace: %v", err)
 		}
 
@@ -447,7 +447,7 @@ func setupUpdateServiceTestData(t *testing.T, tdb *testutils.TestDB) *UpdateServ
 
 	// Create workspace
 	var workspaceID int
-	err := tdb.DB.QueryRow(`
+	err := tdb.DB.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, created_at, updated_at)
 		VALUES ('Test Workspace', 'TEST', 'Test workspace', ?, ?)
 		RETURNING id
@@ -472,7 +472,7 @@ func setupUpdateServiceTestData(t *testing.T, tdb *testutils.TestDB) *UpdateServ
 	var userID int
 	err = tdb.DB.QueryRow("SELECT id FROM users LIMIT 1").Scan(&userID)
 	if err != nil {
-		err = tdb.DB.QueryRow(`
+		err = tdb.DB.QueryRowWrite(`
 			INSERT INTO users (username, email, first_name, last_name, password_hash, created_at, updated_at)
 			VALUES ('testuser', 'test@example.com', 'Test', 'User', 'hash', ?, ?)
 			RETURNING id
@@ -486,7 +486,7 @@ func setupUpdateServiceTestData(t *testing.T, tdb *testutils.TestDB) *UpdateServ
 	var projectID int
 	err = tdb.DB.QueryRow("SELECT id FROM time_projects LIMIT 1").Scan(&projectID)
 	if err != nil {
-		err = tdb.DB.QueryRow(`
+		err = tdb.DB.QueryRowWrite(`
 			INSERT INTO time_projects (name, description, created_at, updated_at)
 			VALUES ('Test Project', 'Test project', ?, ?)
 			RETURNING id

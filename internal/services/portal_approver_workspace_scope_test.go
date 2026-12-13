@@ -17,7 +17,7 @@ func TestPortalServesRequestWorkspaceHonoursServedWorkspaces(t *testing.T) {
 	ctx := context.Background()
 
 	var otherWorkspaceID int
-	if err := env.db.QueryRow(`INSERT INTO workspaces (name, key, active) VALUES ('Other', 'OTH', true) RETURNING id`).Scan(&otherWorkspaceID); err != nil {
+	if err := env.db.QueryRowWrite(`INSERT INTO workspaces (name, key, active) VALUES ('Other', 'OTH', true) RETURNING id`).Scan(&otherWorkspaceID); err != nil {
 		t.Fatalf("insert other workspace: %v", err)
 	}
 
@@ -28,7 +28,7 @@ func TestPortalServesRequestWorkspaceHonoursServedWorkspaces(t *testing.T) {
 			t.Fatalf("marshal portal config: %v", err)
 		}
 		var id int
-		if err := env.db.QueryRow(`
+		if err := env.db.QueryRowWrite(`
 			INSERT INTO channels (name, type, direction, status, config)
 			VALUES (?, 'portal', 'inbound', 'enabled', ?) RETURNING id
 		`, name, string(config)).Scan(&id); err != nil {

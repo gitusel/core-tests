@@ -25,19 +25,19 @@ func TestSLAMetricRejectsMalformedConditionConfig(t *testing.T) {
 	db := tdb.GetDatabase()
 
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('SLA condition shape', 'SLAC') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('SLA condition shape', 'SLAC') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	var categoryID int
-	if err := db.QueryRow(`INSERT INTO status_categories (name, color, is_completed) VALUES ('Active', '#888888', false) RETURNING id`).Scan(&categoryID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO status_categories (name, color, is_completed) VALUES ('Active', '#888888', false) RETURNING id`).Scan(&categoryID); err != nil {
 		t.Fatalf("insert status category: %v", err)
 	}
 	var statusID int
-	if err := db.QueryRow(`INSERT INTO statuses (name, category_id) VALUES ('SLAC Open', ?) RETURNING id`, categoryID).Scan(&statusID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO statuses (name, category_id) VALUES ('SLAC Open', ?) RETURNING id`, categoryID).Scan(&statusID); err != nil {
 		t.Fatalf("insert status: %v", err)
 	}
 	var itemID int
-	if err := db.QueryRow(`INSERT INTO items (workspace_id, workspace_item_number, title, status_id, frac_index) VALUES (?, 1, 'Ticket', ?, ?) RETURNING id`,
+	if err := db.QueryRowWrite(`INSERT INTO items (workspace_id, workspace_item_number, title, status_id, frac_index) VALUES (?, 1, 'Ticket', ?, ?) RETURNING id`,
 		workspaceID, statusID, testutils.NextTestFracIndex()).Scan(&itemID); err != nil {
 		t.Fatalf("insert item: %v", err)
 	}

@@ -27,17 +27,17 @@ func newEdgeFixture(t *testing.T) edgeFixture {
 	db := tdb.GetDatabase()
 
 	var userID int
-	if err := db.QueryRow(`INSERT INTO users (email, username, first_name, last_name) VALUES ('edges@example.test', 'edges', 'Test', 'User') RETURNING id`).Scan(&userID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO users (email, username, first_name, last_name) VALUES ('edges@example.test', 'edges', 'Test', 'User') RETURNING id`).Scan(&userID); err != nil {
 		t.Fatalf("create user: %v", err)
 	}
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key, active) VALUES ('Edges', 'EDG', TRUE) RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key, active) VALUES ('Edges', 'EDG', TRUE) RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("create workspace: %v", err)
 	}
 	createItem := func(title string, number int) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO items (workspace_id, workspace_item_number, title, frac_index)
 			VALUES (?, ?, ?, ?) RETURNING id
 		`, workspaceID, number, title, fmt.Sprintf("e%d", number)).Scan(&id); err != nil {
@@ -144,23 +144,23 @@ func TestListItemAssetReferences(t *testing.T) {
 		t.Fatalf("create user: %v", err)
 	}
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key, active) VALUES ('Refs', 'REF', TRUE) RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key, active) VALUES ('Refs', 'REF', TRUE) RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("create workspace: %v", err)
 	}
 
 	var assetFieldID int
-	if err := db.QueryRow(`INSERT INTO custom_field_definitions (name, field_type) VALUES ('Application', 'asset') RETURNING id`).Scan(&assetFieldID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO custom_field_definitions (name, field_type) VALUES ('Application', 'asset') RETURNING id`).Scan(&assetFieldID); err != nil {
 		t.Fatalf("create asset custom field: %v", err)
 	}
 	var textFieldID int
-	if err := db.QueryRow(`INSERT INTO custom_field_definitions (name, field_type) VALUES ('Notes', 'text') RETURNING id`).Scan(&textFieldID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO custom_field_definitions (name, field_type) VALUES ('Notes', 'text') RETURNING id`).Scan(&textFieldID); err != nil {
 		t.Fatalf("create text custom field: %v", err)
 	}
 
 	createItem := func(number int, values string) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO items (workspace_id, workspace_item_number, title, frac_index, custom_field_values)
 			VALUES (?, ?, ?, ?, ?) RETURNING id
 		`, workspaceID, number, fmt.Sprintf("Ref %d", number), fmt.Sprintf("r%d", number), values).Scan(&id); err != nil {

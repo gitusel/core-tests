@@ -173,7 +173,7 @@ func TestFailedDurablePRAdmissionRollsBackLinkAndCheckpoint(t *testing.T) {
 func createSCMTriggerRepository(t *testing.T, db database.Database, workspaceID int, lastSyncedAt *time.Time) int {
 	t.Helper()
 	var providerID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO scm_providers (slug, name, provider_type, auth_method, enabled)
 		VALUES ('wi-708-provider', 'WI-708 Provider', 'github', 'pat', true)
 		RETURNING id
@@ -181,7 +181,7 @@ func createSCMTriggerRepository(t *testing.T, db database.Database, workspaceID 
 		t.Fatalf("create SCM provider: %v", err)
 	}
 	var connectionID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspace_scm_connections (workspace_id, scm_provider_id, enabled)
 		VALUES (?, ?, true)
 		RETURNING id
@@ -189,7 +189,7 @@ func createSCMTriggerRepository(t *testing.T, db database.Database, workspaceID 
 		t.Fatalf("create SCM connection: %v", err)
 	}
 	var repoID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspace_repositories (
 			workspace_scm_connection_id, repository_external_id, repository_name,
 			repository_url, default_branch, last_synced_at

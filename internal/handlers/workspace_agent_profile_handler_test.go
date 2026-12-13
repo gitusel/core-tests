@@ -138,7 +138,7 @@ func TestWorkspaceRunnerOnboardingIsAdminAndPoolScoped(t *testing.T) {
 	)
 
 	var viewerID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, password_hash, is_active)
 		VALUES ('viewer-runner@example.test', 'viewer-runner', 'Read', 'Only', '', true) RETURNING id
 	`).Scan(&viewerID); err != nil {
@@ -249,7 +249,7 @@ func TestWorkspaceAgentProfileHandlerTemplatesCreateAndActivateRequireAdmin(t *t
 	handler.SetPromptStore(prompts)
 
 	var viewerID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, password_hash, is_active)
 		VALUES ('viewer.test', 'viewer', 'Read', 'Only', '', true) RETURNING id
 	`).Scan(&viewerID); err != nil {
@@ -422,7 +422,7 @@ func TestWorkspaceAgentProfileCatalogIsMemberVisibleAndConfigurationSafe(t *test
 	handler := NewWorkspaceAgentBindingHandler(bindingService, identity, permissionService, logger.NewAuditor(db))
 
 	var viewerID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, password_hash, is_active)
 		VALUES ('viewer@example.test', 'viewer', 'Read', 'Only', '', true) RETURNING id
 	`).Scan(&viewerID); err != nil {

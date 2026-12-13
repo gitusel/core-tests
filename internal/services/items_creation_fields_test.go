@@ -18,10 +18,10 @@ func TestCreateItemPersistsCustomAndVirtualFieldsInInsert(t *testing.T) {
 	}
 
 	var workspaceID, itemTypeID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Atomic fields', 'AFI') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Atomic fields', 'AFI') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO item_types (name) VALUES ('Atomic Field Type') RETURNING id`).Scan(&itemTypeID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO item_types (name) VALUES ('Atomic Field Type') RETURNING id`).Scan(&itemTypeID); err != nil {
 		t.Fatalf("insert item type: %v", err)
 	}
 

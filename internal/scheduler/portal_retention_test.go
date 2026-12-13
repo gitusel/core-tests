@@ -25,7 +25,7 @@ func seedRetentionFixtures(t *testing.T, db database.Database) (channelPlain, ch
 	insertID := func(query string, args ...any) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRowContext(ctx, "INSERT INTO "+query+" RETURNING id", args...).Scan(&id); err != nil {
+		if err := db.QueryRowWriteContext(ctx, "INSERT INTO "+query+" RETURNING id", args...).Scan(&id); err != nil {
 			t.Fatalf("seed fixture: %v\nquery: %s", err, query)
 		}
 		return id

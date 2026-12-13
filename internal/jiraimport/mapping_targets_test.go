@@ -15,25 +15,25 @@ func TestListMappingTargetsReturnsReusableEntities(t *testing.T) {
 	service := New(tdb.Database, blobstore.Disabled())
 
 	var workspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key) VALUES ('Target workspace', 'TGT') RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("create workspace: %v", err)
 	}
 	var statusID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO statuses (name, category_id) VALUES ('Target status', 1) RETURNING id
 	`).Scan(&statusID); err != nil {
 		t.Fatalf("create status: %v", err)
 	}
 	var itemTypeID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO item_types (name) VALUES ('Target item type') RETURNING id
 	`).Scan(&itemTypeID); err != nil {
 		t.Fatalf("create item type: %v", err)
 	}
 	var customFieldID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type) VALUES ('Target field', 'text') RETURNING id
 	`).Scan(&customFieldID); err != nil {
 		t.Fatalf("create custom field: %v", err)
@@ -64,17 +64,17 @@ func TestListMappingTargetsExcludesPersonalAndTemplateWorkspaces(t *testing.T) {
 	service := New(tdb.Database, blobstore.Disabled())
 
 	var personalID, templateID, inactiveID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, is_personal) VALUES ('Personal', 'PERS', true) RETURNING id
 	`).Scan(&personalID); err != nil {
 		t.Fatalf("create personal workspace: %v", err)
 	}
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, is_template) VALUES ('Template', 'TMPL', true) RETURNING id
 	`).Scan(&templateID); err != nil {
 		t.Fatalf("create template workspace: %v", err)
 	}
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active) VALUES ('Inactive', 'INAC', false) RETURNING id
 	`).Scan(&inactiveID); err != nil {
 		t.Fatalf("create inactive workspace: %v", err)
@@ -97,16 +97,16 @@ func TestWorkspaceImportTargetRejectsUnusableWorkspaces(t *testing.T) {
 	service := New(tdb.Database, blobstore.Disabled())
 
 	var personalID, templateID, inactiveID, activeID int
-	if err := tdb.QueryRow(`INSERT INTO workspaces (name, key, is_personal) VALUES ('Personal', 'PERS', true) RETURNING id`).Scan(&personalID); err != nil {
+	if err := tdb.QueryRowWrite(`INSERT INTO workspaces (name, key, is_personal) VALUES ('Personal', 'PERS', true) RETURNING id`).Scan(&personalID); err != nil {
 		t.Fatalf("create personal workspace: %v", err)
 	}
-	if err := tdb.QueryRow(`INSERT INTO workspaces (name, key, is_template) VALUES ('Template', 'TMPL', true) RETURNING id`).Scan(&templateID); err != nil {
+	if err := tdb.QueryRowWrite(`INSERT INTO workspaces (name, key, is_template) VALUES ('Template', 'TMPL', true) RETURNING id`).Scan(&templateID); err != nil {
 		t.Fatalf("create template workspace: %v", err)
 	}
-	if err := tdb.QueryRow(`INSERT INTO workspaces (name, key, active) VALUES ('Inactive', 'INAC', false) RETURNING id`).Scan(&inactiveID); err != nil {
+	if err := tdb.QueryRowWrite(`INSERT INTO workspaces (name, key, active) VALUES ('Inactive', 'INAC', false) RETURNING id`).Scan(&inactiveID); err != nil {
 		t.Fatalf("create inactive workspace: %v", err)
 	}
-	if err := tdb.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Active target', 'ACTV') RETURNING id`).Scan(&activeID); err != nil {
+	if err := tdb.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Active target', 'ACTV') RETURNING id`).Scan(&activeID); err != nil {
 		t.Fatalf("create active workspace: %v", err)
 	}
 

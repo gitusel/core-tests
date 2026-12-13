@@ -103,7 +103,7 @@ func (e lifecycleTestEnv) newItem(t *testing.T, workspaceID int, title string) i
 func (e lifecycleTestEnv) newItemWithType(t *testing.T, workspaceID int, title string, itemTypeID int) int {
 	t.Helper()
 	var itemID int
-	if err := e.db.QueryRow(`
+	if err := e.db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, item_type_id, title, description, frac_index)
 		VALUES (?, (SELECT COALESCE(MAX(workspace_item_number), 0) + 1 FROM items WHERE workspace_id = ?), ?, ?, '', ?)
 		RETURNING id
@@ -120,7 +120,7 @@ func (e lifecycleTestEnv) newComment(t *testing.T, itemID int) int {
 		t.Fatalf("load author: %v", err)
 	}
 	var id int
-	if err := e.db.QueryRow(`INSERT INTO comments (item_id, author_id, content) VALUES (?, ?, 'comment') RETURNING id`, itemID, authorID).Scan(&id); err != nil {
+	if err := e.db.QueryRowWrite(`INSERT INTO comments (item_id, author_id, content) VALUES (?, ?, 'comment') RETURNING id`, itemID, authorID).Scan(&id); err != nil {
 		t.Fatalf("insert comment: %v", err)
 	}
 	return id
@@ -134,7 +134,7 @@ func (e lifecycleTestEnv) newItemWithParent(t *testing.T, workspaceID int, title
 		t.Fatalf("load parent path: %v", err)
 	}
 	var itemID int
-	if err := e.db.QueryRow(`
+	if err := e.db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, item_type_id, title, description, frac_index, parent_id, path)
 		VALUES (?, (SELECT COALESCE(MAX(workspace_item_number), 0) + 1 FROM items WHERE workspace_id = ?), ?, ?, '', ?, ?, ?)
 		RETURNING id
@@ -147,7 +147,7 @@ func (e lifecycleTestEnv) newItemWithParent(t *testing.T, workspaceID int, title
 func (e lifecycleTestEnv) newPortalCustomer(t *testing.T, name, email string) int {
 	t.Helper()
 	var id int
-	if err := e.db.QueryRow(`INSERT INTO portal_customers (name, email) VALUES (?, ?) RETURNING id`, name, email).Scan(&id); err != nil {
+	if err := e.db.QueryRowWrite(`INSERT INTO portal_customers (name, email) VALUES (?, ?) RETURNING id`, name, email).Scan(&id); err != nil {
 		t.Fatalf("insert portal customer: %v", err)
 	}
 	return id
@@ -157,7 +157,7 @@ func (e lifecycleTestEnv) newPortalCustomer(t *testing.T, name, email string) in
 func (e lifecycleTestEnv) newItemWithRequester(t *testing.T, workspaceID int, title string, requesterID int) int {
 	t.Helper()
 	var itemID int
-	if err := e.db.QueryRow(`
+	if err := e.db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, frac_index, creator_portal_customer_id)
 		VALUES (?, (SELECT COALESCE(MAX(workspace_item_number), 0) + 1 FROM items WHERE workspace_id = ?), ?, '', ?, ?)
 		RETURNING id
@@ -170,7 +170,7 @@ func (e lifecycleTestEnv) newItemWithRequester(t *testing.T, workspaceID int, ti
 func (e lifecycleTestEnv) newAttachment(t *testing.T, itemID int) int {
 	t.Helper()
 	var id int
-	if err := e.db.QueryRow(`
+	if err := e.db.QueryRowWrite(`
 		INSERT INTO attachments (item_id, filename, original_filename, file_path, mime_type, file_size, created_at)
 		VALUES (?, 'f.bin', 'f.bin', 'items/f.bin', 'application/octet-stream', 1, CURRENT_TIMESTAMP)
 		RETURNING id
@@ -183,7 +183,7 @@ func (e lifecycleTestEnv) newAttachment(t *testing.T, itemID int) int {
 func (e lifecycleTestEnv) newTrackingRow(t *testing.T, channelID, itemID int, messageID string) {
 	t.Helper()
 	if channelID == 0 {
-		if err := e.db.QueryRow(`INSERT INTO channels (name, type, direction, status) VALUES ('email', 'email', 'inbound', 'enabled') RETURNING id`).Scan(&channelID); err != nil {
+		if err := e.db.QueryRowWrite(`INSERT INTO channels (name, type, direction, status) VALUES ('email', 'email', 'inbound', 'enabled') RETURNING id`).Scan(&channelID); err != nil {
 			t.Fatalf("insert channel: %v", err)
 		}
 	}
@@ -232,7 +232,7 @@ func TestItemLifecycle_MergeMovesContentToCanonical(t *testing.T) {
 	env.newTrackingRow(t, 0, dupA, "<thread-a@example.com>")
 
 	var linkTypeID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO link_types (name, forward_label, reverse_label) VALUES ('lifecycle-relates', 'relates to', 'relates to') RETURNING id
 	`).Scan(&linkTypeID); err != nil {
 		t.Fatalf("insert link type: %v", err)
@@ -374,7 +374,7 @@ func TestItemLifecycle_MergeKeepsOneIntakeConfirmation(t *testing.T) {
 	duplicate := env.newItem(t, env.workspaceA, "Duplicate")
 
 	var channelID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status) VALUES ('email', 'email', 'inbound', 'enabled') RETURNING id
 	`).Scan(&channelID); err != nil {
 		t.Fatalf("insert channel: %v", err)
@@ -435,7 +435,7 @@ func TestItemLifecycle_MergeMovesLoneIntakeConfirmation(t *testing.T) {
 	duplicate := env.newItem(t, env.workspaceA, "Duplicate")
 
 	var channelID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status) VALUES ('email', 'email', 'inbound', 'enabled') RETURNING id
 	`).Scan(&channelID); err != nil {
 		t.Fatalf("insert channel: %v", err)
@@ -489,7 +489,7 @@ func TestItemLifecycle_MergeAbandonsRunningSLACycles(t *testing.T) {
 	dup := env.newItem(t, env.workspaceA, "Dup")
 
 	var metricID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO sla_metrics (workspace_id, name) VALUES (?, 'Lifecycle SLA') RETURNING id
 	`, env.workspaceA).Scan(&metricID); err != nil {
 		t.Fatalf("insert sla metric: %v", err)
@@ -918,7 +918,7 @@ func TestItemLifecycle_MergeLeavesPageAttachmentsAlone(t *testing.T) {
 		t.Fatalf("insert page: %v", err)
 	}
 	var pageAttachmentID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO attachments (item_id, filename, original_filename, file_path, mime_type, file_size, entity_type, created_at)
 		VALUES (?, 'page.bin', 'page.bin', 'pages/page.bin', 'application/octet-stream', 1, 'page', CURRENT_TIMESTAMP)
 		RETURNING id
@@ -957,7 +957,7 @@ func TestItemLifecycle_SplitKeepsSourceChannel(t *testing.T) {
 	ctx := context.Background()
 
 	var channelID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status) VALUES ('Portal', 'portal', 'inbound', 'enabled') RETURNING id
 	`).Scan(&channelID); err != nil {
 		t.Fatalf("insert channel: %v", err)

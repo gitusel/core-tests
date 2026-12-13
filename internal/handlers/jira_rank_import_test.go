@@ -108,7 +108,7 @@ func TestJiraRankOrderGeneratesFractionalIndexesAndSearchableJiraKeys(t *testing
 	handler := NewJiraImportHandler(db, "jira-rank-import-test-secret", "", blobstore.Disabled())
 
 	var workspaceID, itemTypeID, statusID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active)
 		VALUES ('Storymap Premium', 'SP', true)
 		RETURNING id

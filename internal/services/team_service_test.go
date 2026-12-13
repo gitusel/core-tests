@@ -24,7 +24,7 @@ func seedTeamWithMembers(t *testing.T, tdb *testutils.TestDB, memberIDs []int) i
 	db := tdb.GetDatabase()
 
 	var teamID int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO teams (name, description, is_active, created_by, created_at, updated_at)
 		VALUES ('Test Team', 'desc', true, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id

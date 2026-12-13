@@ -17,7 +17,7 @@ func TestItemCreationServiceRejectsInaccessibleRelatedWorkItem(t *testing.T) {
 	data := tdb.SeedTestData(t)
 
 	var personalWorkspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active, is_personal, owner_id)
 		VALUES ('Personal', 'PERSONAL-CREATE-AUTHZ', true, true, ?)
 		RETURNING id
@@ -26,7 +26,7 @@ func TestItemCreationServiceRejectsInaccessibleRelatedWorkItem(t *testing.T) {
 	}
 
 	var privateWorkspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active)
 		VALUES ('Private', 'PRIVATE-CREATE-AUTHZ', true)
 		RETURNING id

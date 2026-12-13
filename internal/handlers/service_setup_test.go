@@ -77,7 +77,7 @@ func (s *serviceSetup) CreateWorkflow(name string) int {
 func (s *serviceSetup) CreateScreen(name string) int {
 	s.t.Helper()
 	var id int
-	if err := s.tdb.QueryRow(`
+	if err := s.tdb.QueryRowWrite(`
 		INSERT INTO screens (name, description, created_at, updated_at)
 		VALUES (?, 'Test screen', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id

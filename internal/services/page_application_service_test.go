@@ -18,7 +18,7 @@ func TestPageApplicationService_MoveCrossWorkspaceMovesSubtreeAndRehomesWorkspac
 	data := tdb.SeedTestData(t)
 
 	var destinationWorkspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active)
 		VALUES ('Destination Workspace', 'DEST', 'Cross-workspace page destination', true)
 		RETURNING id
@@ -26,7 +26,7 @@ func TestPageApplicationService_MoveCrossWorkspaceMovesSubtreeAndRehomesWorkspac
 		t.Fatalf("create destination workspace: %v", err)
 	}
 	var moverID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO users (username, email, first_name, last_name, password_hash, is_active)
 		VALUES ('page_subtree_mover', 'page_subtree_mover@test.com', 'Page', 'Mover', 'hash', true)
 		RETURNING id
@@ -121,7 +121,7 @@ func TestPageApplicationService_MoveCrossWorkspaceMovesSubtreeAndRehomesWorkspac
 		{data.WorkspaceID, "Drop", &sourceDropLabelID},
 		{destinationWorkspaceID, "Keep", &destinationKeepLabelID},
 	} {
-		if err := tdb.QueryRow(`
+		if err := tdb.QueryRowWrite(`
 			INSERT INTO page_labels (workspace_id, name, color)
 			VALUES (?, ?, '#336699') RETURNING id
 		`, label.workspaceID, label.name).Scan(label.id); err != nil {
@@ -153,7 +153,7 @@ func TestPageApplicationService_MoveCrossWorkspaceMovesSubtreeAndRehomesWorkspac
 		t.Fatalf("seed page link: %v", err)
 	}
 	var skillID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspace_agent_skills (workspace_id, name, description, body, created_by_user_id)
 		VALUES (?, 'source-skill', '', '', ?) RETURNING id
 	`, data.WorkspaceID, moverID).Scan(&skillID); err != nil {
@@ -267,7 +267,7 @@ func TestPageApplicationService_DenialDoesNotMutateOrAuditAndSuccessAuditsOnce(t
 	application := NewPageApplicationService(pageService, NewPagePermissionService(tdb.GetDatabase(), perm))
 
 	var viewerID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO users (username, email, first_name, last_name, password_hash, is_active)
 		VALUES ('page_app_viewer', 'page_app_viewer@test.com', 'Page', 'Viewer', 'hash', true)
 		RETURNING id

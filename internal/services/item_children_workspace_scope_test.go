@@ -68,7 +68,7 @@ func TestItemChildrenExcludeInaccessibleWorkspaces(t *testing.T) {
 		t.Helper()
 		nextFrac++
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO items (workspace_id, workspace_item_number, title, description, parent_id, frac_index, created_at, updated_at)
 			VALUES (?, ?, ?, '', ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 			RETURNING id

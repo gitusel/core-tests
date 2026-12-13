@@ -10,7 +10,7 @@ func TestSearchLinkableItemsReturnsCanonicalKeyAndTypePresentation(t *testing.T)
 	db := newItemListTestDB(t, "linkable-item-presentation")
 
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active, is_personal)
 		VALUES ('Windshift', 'WI', '', true, false)
 		RETURNING id
@@ -19,7 +19,7 @@ func TestSearchLinkableItemsReturnsCanonicalKeyAndTypePresentation(t *testing.T)
 	}
 
 	var itemTypeID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO item_types (name, icon, color)
 		VALUES ('Link Picker Bug', 'Bug', '#e5484d')
 		RETURNING id
@@ -70,7 +70,7 @@ func TestSearchLinkableItemsReturnsRequesterID(t *testing.T) {
 	db := newItemListTestDB(t, "linkable-requester")
 
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active, is_personal)
 		VALUES ('Windshift', 'WI', '', true, false)
 		RETURNING id
@@ -78,7 +78,7 @@ func TestSearchLinkableItemsReturnsRequesterID(t *testing.T) {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	var customerID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO portal_customers (name, email) VALUES ('Pat', 'pat@example.test') RETURNING id
 	`).Scan(&customerID); err != nil {
 		t.Fatalf("insert portal customer: %v", err)

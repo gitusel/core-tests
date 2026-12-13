@@ -40,20 +40,20 @@ func newPortalVisibilityDraftFixture(t *testing.T) *portalVisibilityDraftFixture
 	}
 
 	var workspaceID, itemTypeID, userID, channelID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Portal visibility', 'PVIS') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Portal visibility', 'PVIS') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO item_types (name) VALUES ('Portal visibility request') RETURNING id`).Scan(&itemTypeID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO item_types (name) VALUES ('Portal visibility request') RETURNING id`).Scan(&itemTypeID); err != nil {
 		t.Fatalf("insert item type: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active)
 		VALUES ('manager@example.test', 'portal-manager', 'Portal', 'Manager', true) RETURNING id
 	`).Scan(&userID); err != nil {
 		t.Fatalf("insert user: %v", err)
 	}
 	config := fmt.Sprintf(`{"portal_slug":"visibility","portal_workspace_ids":[%d]}`, workspaceID)
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config, public_slug)
 		VALUES ('Visibility portal', 'portal', 'inbound', 'enabled', ?, 'visibility') RETURNING id
 	`, config).Scan(&channelID); err != nil {
@@ -69,7 +69,7 @@ func newPortalVisibilityDraftFixture(t *testing.T) *portalVisibilityDraftFixture
 	insertRequestType := func(name string, active bool, visibility interface{}) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO request_types
 				(channel_id, name, item_type_id, workspace_id, is_active, visibility_group_ids)
 			VALUES (?, ?, ?, ?, ?, ?) RETURNING id
@@ -85,7 +85,7 @@ func newPortalVisibilityDraftFixture(t *testing.T) *portalVisibilityDraftFixture
 	// A portal request whose description carries a page link; the portal must
 	// degrade it when the page is not published through this portal.
 	var requestItemID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, channel_id, creator_id, frac_index)
 		VALUES (?, 1, 'Request with page link', 'See [secret](page:424242) and @{Agent Smith#777} for details', ?, ?, 'a0')
 		RETURNING id
@@ -331,7 +331,7 @@ func TestPortalRequestTypesDoNotExposeVisibilityPrincipals(t *testing.T) {
 	fixture := newPortalVisibilityDraftFixture(t)
 
 	var groupID int
-	if err := fixture.db.QueryRow(`INSERT INTO groups (name, is_active) VALUES ('Portal visibility group', true) RETURNING id`).Scan(&groupID); err != nil {
+	if err := fixture.db.QueryRowWrite(`INSERT INTO groups (name, is_active) VALUES ('Portal visibility group', true) RETURNING id`).Scan(&groupID); err != nil {
 		t.Fatalf("insert group: %v", err)
 	}
 	if _, err := fixture.db.ExecWrite(`INSERT INTO group_members (group_id, user_id) VALUES (?, ?)`, groupID, fixture.userID); err != nil {
@@ -342,7 +342,7 @@ func TestPortalRequestTypesDoNotExposeVisibilityPrincipals(t *testing.T) {
 		t.Fatalf("load visible request type: %v", err)
 	}
 	var requestTypeID int
-	if err := fixture.db.QueryRow(`
+	if err := fixture.db.QueryRowWrite(`
 		INSERT INTO request_types (channel_id, name, item_type_id, workspace_id, is_active, visibility_group_ids)
 		VALUES (?, 'Group visible', ?, ?, true, ?) RETURNING id
 	`, fixture.channelID, itemTypeID, workspaceID, fmt.Sprintf("[%d]", groupID)).Scan(&requestTypeID); err != nil {

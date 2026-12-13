@@ -302,13 +302,13 @@ func TestMilestonePageLinksStoredInItemLinks(t *testing.T) {
 		t.Fatal(err)
 	}
 	var workspaceID, pageID, milestoneID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Hub', 'HUB') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Hub', 'HUB') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatal(err)
 	}
-	if err := db.QueryRow(`INSERT INTO pages (workspace_id, title, slug, created_by) VALUES (?, 'Spec', 'spec', 1) RETURNING id`, workspaceID).Scan(&pageID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO pages (workspace_id, title, slug, created_by) VALUES (?, 'Spec', 'spec', 1) RETURNING id`, workspaceID).Scan(&pageID); err != nil {
 		t.Fatal(err)
 	}
-	if err := db.QueryRow(`INSERT INTO milestones (name, description, status, is_global, workspace_id) VALUES ('Local hub', '', 'planning', false, ?) RETURNING id`, workspaceID).Scan(&milestoneID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO milestones (name, description, status, is_global, workspace_id) VALUES ('Local hub', '', 'planning', false, ?) RETURNING id`, workspaceID).Scan(&milestoneID); err != nil {
 		t.Fatal(err)
 	}
 
@@ -392,15 +392,15 @@ func TestMilestoneActivityKeepsPageLinkHistory(t *testing.T) {
 		t.Fatal(err)
 	}
 	var workspaceID, milestoneID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Hub', 'HUB') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Hub', 'HUB') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatal(err)
 	}
-	if err := db.QueryRow(`INSERT INTO milestones (name, description, status, is_global, workspace_id) VALUES ('Local hub', '', 'planning', false, ?) RETURNING id`, workspaceID).Scan(&milestoneID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO milestones (name, description, status, is_global, workspace_id) VALUES ('Local hub', '', 'planning', false, ?) RETURNING id`, workspaceID).Scan(&milestoneID); err != nil {
 		t.Fatal(err)
 	}
 	page := func(title string) int {
 		var id int
-		if err := db.QueryRow(`INSERT INTO pages (workspace_id, title, slug, created_by) VALUES (?, ?, ?, 1) RETURNING id`, workspaceID, title, title).Scan(&id); err != nil {
+		if err := db.QueryRowWrite(`INSERT INTO pages (workspace_id, title, slug, created_by) VALUES (?, ?, ?, 1) RETURNING id`, workspaceID, title, title).Scan(&id); err != nil {
 			t.Fatal(err)
 		}
 		return id

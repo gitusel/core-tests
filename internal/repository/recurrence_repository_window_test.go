@@ -21,7 +21,7 @@ func TestGetExistingInstanceDatesReturnsOnlyWindowDates(t *testing.T) {
 	insertTemplate := func(t *testing.T, number int, title string) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO items (workspace_id, workspace_item_number, title, is_task, frac_index, created_at, updated_at)
 			VALUES (?, ?, ?, FALSE, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 			RETURNING id
@@ -60,7 +60,7 @@ func TestGetExistingInstanceDatesReturnsOnlyWindowDates(t *testing.T) {
 	insertInstance := func(t *testing.T, ruleID int, day time.Time) {
 		t.Helper()
 		var itemID int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO items (workspace_id, workspace_item_number, title, is_task, frac_index, created_at, updated_at)
 			VALUES (?, (SELECT COALESCE(MAX(workspace_item_number), 0) + 1 FROM items WHERE workspace_id = ?), 'Generated instance', FALSE, 'gi' || (SELECT COALESCE(MAX(workspace_item_number), 0) + 1 FROM items WHERE workspace_id = ?), CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 			RETURNING id

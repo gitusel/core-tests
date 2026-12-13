@@ -134,7 +134,7 @@ func createCleanupGlobalEntities(t *testing.T, tdb *testutils.TestDB, prefix str
 	}
 	for entityType, query := range queries {
 		var id int
-		if err := tdb.QueryRow(query, prefix+" cleanup "+entityType).Scan(&id); err != nil {
+		if err := tdb.QueryRowWrite(query, prefix+" cleanup "+entityType).Scan(&id); err != nil {
 			t.Fatalf("create %s: %v", entityType, err)
 		}
 		entities[entityType] = id
@@ -145,7 +145,7 @@ func createCleanupGlobalEntities(t *testing.T, tdb *testutils.TestDB, prefix str
 func createCleanupGlobalReferences(t *testing.T, tdb *testutils.TestDB, entities map[string]int) {
 	t.Helper()
 	var workflowID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workflows (name, description) VALUES ('Live cleanup workflow', '') RETURNING id
 	`).Scan(&workflowID); err != nil {
 		t.Fatalf("create workflow: %v", err)
@@ -158,7 +158,7 @@ func createCleanupGlobalReferences(t *testing.T, tdb *testutils.TestDB, entities
 	}
 
 	var configurationSetID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO configuration_sets (name, description, default_item_type_id)
 		VALUES ('Live cleanup configuration', '', ?)
 		RETURNING id

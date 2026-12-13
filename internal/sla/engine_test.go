@@ -41,7 +41,7 @@ func newEngineFixture(t *testing.T) *engineFixture {
 	repo := repository.NewSLARepository(db)
 
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('SLA', 'SLAT') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('SLA', 'SLAT') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	activeCategory := insertStatusCategory(t, db, "SLA Active", false)
@@ -51,7 +51,7 @@ func newEngineFixture(t *testing.T) *engineFixture {
 	statusDone := insertStatus(t, db, "SLA Done", completedCategory)
 
 	var priorityAPI int
-	if err := db.QueryRow(`INSERT INTO priorities (name) VALUES ('SLA High') RETURNING id`).Scan(&priorityAPI); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO priorities (name) VALUES ('SLA High') RETURNING id`).Scan(&priorityAPI); err != nil {
 		t.Fatalf("insert priority: %v", err)
 	}
 
@@ -77,7 +77,7 @@ func newEngineFixture(t *testing.T) *engineFixture {
 	}
 
 	var itemID int
-	if err := db.QueryRow(`INSERT INTO items (workspace_id, workspace_item_number, title, status_id, priority_id, frac_index) VALUES (?, 1, 'Ticket', ?, ?, ?) RETURNING id`,
+	if err := db.QueryRowWrite(`INSERT INTO items (workspace_id, workspace_item_number, title, status_id, priority_id, frac_index) VALUES (?, 1, 'Ticket', ?, ?, ?) RETURNING id`,
 		workspaceID, statusOpen, priorityAPI, testutils.NextTestFracIndex()).Scan(&itemID); err != nil {
 		t.Fatalf("insert item: %v", err)
 	}
@@ -96,7 +96,7 @@ func newEngineFixture(t *testing.T) *engineFixture {
 func insertStatusCategory(t *testing.T, db database.Database, name string, completed bool) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(`INSERT INTO status_categories (name, color, is_completed) VALUES (?, '#888888', ?) RETURNING id`, name, completed).Scan(&id); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO status_categories (name, color, is_completed) VALUES (?, '#888888', ?) RETURNING id`, name, completed).Scan(&id); err != nil {
 		t.Fatalf("insert status category %s: %v", name, err)
 	}
 	return id
@@ -105,7 +105,7 @@ func insertStatusCategory(t *testing.T, db database.Database, name string, compl
 func insertStatus(t *testing.T, db database.Database, name string, categoryID int) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(`INSERT INTO statuses (name, category_id) VALUES (?, ?) RETURNING id`, name, categoryID).Scan(&id); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO statuses (name, category_id) VALUES (?, ?) RETURNING id`, name, categoryID).Scan(&id); err != nil {
 		t.Fatalf("insert status %s: %v", name, err)
 	}
 	return id
@@ -325,7 +325,7 @@ func TestResumeReevaluatesGoalChangedWhilePaused(t *testing.T) {
 	clock := &advanceClock{now: now}
 	fixture.engine.SetClock(clock)
 	var lowPriority int
-	if err := fixture.db.QueryRow(`INSERT INTO priorities (name) VALUES ('SLA Low') RETURNING id`).Scan(&lowPriority); err != nil {
+	if err := fixture.db.QueryRowWrite(`INSERT INTO priorities (name) VALUES ('SLA Low') RETURNING id`).Scan(&lowPriority); err != nil {
 		t.Fatalf("insert low priority: %v", err)
 	}
 	fixture.createMetric(t,
@@ -567,7 +567,7 @@ func TestInlineEvaluationGoalChangePreservesElapsed(t *testing.T) {
 	fixture.engine.SetClock(clock)
 
 	var lowPriority int
-	if err := fixture.db.QueryRow(`INSERT INTO priorities (name) VALUES ('SLA Low') RETURNING id`).Scan(&lowPriority); err != nil {
+	if err := fixture.db.QueryRowWrite(`INSERT INTO priorities (name) VALUES ('SLA Low') RETURNING id`).Scan(&lowPriority); err != nil {
 		t.Fatalf("insert low priority: %v", err)
 	}
 
@@ -769,7 +769,7 @@ func TestCalendarRecalculationUpdatesExistingCyclesWithoutStartingCycles(t *test
 	)
 	fixture.observe(t, fixture.createdFact())
 	var secondItemID int
-	if err := fixture.db.QueryRow(`INSERT INTO items (workspace_id, workspace_item_number, title, status_id, priority_id, frac_index) VALUES (?, 2, 'No cycle', ?, ?, ?) RETURNING id`,
+	if err := fixture.db.QueryRowWrite(`INSERT INTO items (workspace_id, workspace_item_number, title, status_id, priority_id, frac_index) VALUES (?, 2, 'No cycle', ?, ?, ?) RETURNING id`,
 		fixture.workspaceID, fixture.statusOpen, fixture.priorityAPI, testutils.NextTestFracIndex()).Scan(&secondItemID); err != nil {
 		t.Fatalf("insert item without cycle: %v", err)
 	}

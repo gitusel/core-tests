@@ -47,7 +47,7 @@ func TestFractionalIndexingStressTest(t *testing.T) {
 
 	// Phase 1: Create 1,000 items with fractional indexing
 	t.Run("Phase1_CreateItemsWithFracIndex", func(t *testing.T) {
-		testFrac_Phase1_CreateItems(t, server, db, stats, rng)
+		testFrac_Phase1_CreateItems(t, server, db, dbWrapper, stats, rng)
 	})
 
 	// Phase 2: 10,000 random reranking operations
@@ -75,7 +75,7 @@ type FracIndexStats struct {
 }
 
 // testFrac_Phase1_CreateItems creates 1,000 items across 5 workspaces with frac_index
-func testFrac_Phase1_CreateItems(t *testing.T, server *tests.TestServer, db *sql.DB, stats *FracIndexStats, rng *rand.Rand) {
+func testFrac_Phase1_CreateItems(t *testing.T, server *tests.TestServer, db *sql.DB, dbWrapper database.Database, stats *FracIndexStats, rng *rand.Rand) {
 	t.Log("Phase 1: Creating 1,000 items with fractional indexing")
 
 	const numWorkspaces = 5
@@ -104,7 +104,7 @@ func testFrac_Phase1_CreateItems(t *testing.T, server *tests.TestServer, db *sql
 
 	// Create workspaces
 	for i := 0; i < numWorkspaces; i++ {
-		workspaceID := createTestWorkspace(t, db, fmt.Sprintf("FracIndex WS %d", i+1))
+		workspaceID := createTestWorkspace(t, dbWrapper, fmt.Sprintf("FracIndex WS %d", i+1))
 		workspaceIDs[i] = workspaceID
 		itemIDs[workspaceID] = []int{}
 	}
@@ -137,7 +137,7 @@ func testFrac_Phase1_CreateItems(t *testing.T, server *tests.TestServer, db *sql
 
 			// Create item via direct DB insert
 			startTime := time.Now()
-			itemID := createTestItemWithFracIndex(t, db, workspaceID, nil, fmt.Sprintf("Root Item %d", i+1), fracIndex)
+			itemID := createTestItemWithFracIndex(t, dbWrapper, workspaceID, nil, fmt.Sprintf("Root Item %d", i+1), fracIndex)
 			creationTime := time.Since(startTime)
 
 			itemIDs[workspaceID] = append(itemIDs[workspaceID], itemID)
@@ -174,7 +174,7 @@ func testFrac_Phase1_CreateItems(t *testing.T, server *tests.TestServer, db *sql
 
 				// Create child item
 				startTime := time.Now()
-				itemID := createTestItemWithFracIndex(t, db, workspaceID, &parentID, fmt.Sprintf("Child Item %d", i+1), fracIndex)
+				itemID := createTestItemWithFracIndex(t, dbWrapper, workspaceID, &parentID, fmt.Sprintf("Child Item %d", i+1), fracIndex)
 				creationTime := time.Since(startTime)
 
 				itemIDs[workspaceID] = append(itemIDs[workspaceID], itemID)
@@ -432,16 +432,16 @@ func printFracIndexStatistics(t *testing.T, stats *FracIndexStats) {
 }
 
 // Helper function to create test workspace
-func createTestWorkspace(t *testing.T, db *sql.DB, name string) int {
+func createTestWorkspace(t *testing.T, db database.Database, name string) int {
 	var id int
-	if err := db.QueryRow("INSERT INTO workspaces (name, key) VALUES (?, ?) RETURNING id", name, fmt.Sprintf("WS%d", time.Now().UnixNano())).Scan(&id); err != nil {
+	if err := db.QueryRowWrite("INSERT INTO workspaces (name, key) VALUES (?, ?) RETURNING id", name, fmt.Sprintf("WS%d", time.Now().UnixNano())).Scan(&id); err != nil {
 		t.Fatalf("Failed to create workspace: %v", err)
 	}
 	return id
 }
 
 // Helper function to create test item with frac_index
-func createTestItemWithFracIndex(t *testing.T, db *sql.DB, workspaceID int, parentID *int, title string, fracIndex string) int {
+func createTestItemWithFracIndex(t *testing.T, db database.Database, workspaceID int, parentID *int, title string, fracIndex string) int {
 	// Get next workspace_item_number for this workspace
 	var maxItemNumber int
 	err := db.QueryRow("SELECT COALESCE(MAX(workspace_item_number), 0) FROM items WHERE workspace_id = ?", workspaceID).Scan(&maxItemNumber)
@@ -466,10 +466,10 @@ func createTestItemWithFracIndex(t *testing.T, db *sql.DB, workspaceID int, pare
 
 	var id int
 	if parentID == nil {
-		err = db.QueryRow("INSERT INTO items (workspace_id, workspace_item_number, title, status_id, priority_id, frac_index) VALUES (?, ?, ?, ?, ?, ?) RETURNING id",
+		err = db.QueryRowWrite("INSERT INTO items (workspace_id, workspace_item_number, title, status_id, priority_id, frac_index) VALUES (?, ?, ?, ?, ?, ?) RETURNING id",
 			workspaceID, nextItemNumber, title, statusID, priorityID, fracIndex).Scan(&id)
 	} else {
-		err = db.QueryRow("INSERT INTO items (workspace_id, workspace_item_number, parent_id, title, status_id, priority_id, frac_index) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
+		err = db.QueryRowWrite("INSERT INTO items (workspace_id, workspace_item_number, parent_id, title, status_id, priority_id, frac_index) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
 			workspaceID, nextItemNumber, *parentID, title, statusID, priorityID, fracIndex).Scan(&id)
 	}
 

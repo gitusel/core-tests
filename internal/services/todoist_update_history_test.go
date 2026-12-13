@@ -23,7 +23,7 @@ func TestTodoistStoreUpdateTaskRecordsHistory(t *testing.T) {
 	// production creation service (same package) so numbering, bookkeeping,
 	// and creation history match real behavior.
 	var personalWorkspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, is_personal, owner_id)
 		VALUES ('Todoist History Personal', 'TDHP', true, ?) RETURNING id
 	`, data.UserID).Scan(&personalWorkspaceID); err != nil {

@@ -16,7 +16,7 @@ import (
 // insertTestConfigSet creates a configuration set and returns its ID
 func insertTestConfigSet(t *testing.T, tdb *testutils.TestDB, name string) int {
 	var id int
-	err := tdb.GetDatabase().QueryRow(
+	err := tdb.GetDatabase().QueryRowWrite(
 		`INSERT INTO configuration_sets (name, description, is_default, created_at, updated_at)
 		 VALUES (?, 'Test config set', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id`,
 		name,
@@ -32,7 +32,7 @@ func insertTestConfigSet(t *testing.T, tdb *testutils.TestDB, name string) int {
 func insertTestNotificationSetting(t *testing.T, tdb *testutils.TestDB, name string, isActive bool) int {
 	// Use NULL for created_by since the GetAvailableNotificationSettings query does a LEFT JOIN on users
 	var id int
-	err := tdb.GetDatabase().QueryRow(
+	err := tdb.GetDatabase().QueryRowWrite(
 		`INSERT INTO notification_settings (name, description, is_active, created_by, created_at, updated_at)
 		 VALUES (?, 'Test notification setting', ?, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id`,
 		name, isActive,

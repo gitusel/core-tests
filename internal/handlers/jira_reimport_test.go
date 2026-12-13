@@ -282,7 +282,7 @@ func TestJiraWatchersBecomeItemWatchesAndVotesAndSecurityRemainRetrievable(t *te
 	workspaceID, itemTypeID, statusID := createJiraReimportWorkspace(t, db)
 
 	var userID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active)
 		VALUES ('watcher@example.invalid', 'jira-watcher', 'Jira', 'Watcher', true)
 		RETURNING id
@@ -561,7 +561,7 @@ func createJiraReimportWorkspace(
 	db database.Database,
 ) (workspaceID, itemTypeID, statusID int) {
 	t.Helper()
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active)
 		VALUES ('Jira Reimport', 'APP', true)
 		RETURNING id

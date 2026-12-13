@@ -134,7 +134,7 @@ func setupNotificationEmissionTestEnv(t *testing.T, db database.Database) *notif
 	}
 
 	// Create user
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, password_hash, is_active, created_at, updated_at)
 		VALUES (?, ?, 'Test', 'User', 'hash', true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id
@@ -144,7 +144,7 @@ func setupNotificationEmissionTestEnv(t *testing.T, db database.Database) *notif
 	}
 
 	// Create workspace
-	err = db.QueryRow(`
+	err = db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active, is_personal, created_at, updated_at)
 		VALUES ('Test Workspace', ?, 'Test workspace', TRUE, FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id

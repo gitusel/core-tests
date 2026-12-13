@@ -29,7 +29,7 @@ func TestUserListByIDsUsesOneQuery(t *testing.T) {
 	insert := func(name string, active bool) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO users (email, username, first_name, last_name, is_active)
 			VALUES (?, ?, ?, 'User', ?) RETURNING id
 		`, name+"@example.test", name, name, active).Scan(&id); err != nil {

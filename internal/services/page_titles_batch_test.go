@@ -20,7 +20,7 @@ func TestPageApplicationService_ListTitlesAcrossWorkspaces(t *testing.T) {
 
 	// Second workspace with an explicit Administrator role for the seeded user.
 	var wsB int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active)
 		VALUES ('Titles Workspace B', 'TWSB', 'titles batch fixture', true)
 		RETURNING id
@@ -37,7 +37,7 @@ func TestPageApplicationService_ListTitlesAcrossWorkspaces(t *testing.T) {
 	// Inactive workspace: no implicit Everyone access, so its pages must not
 	// appear even though a page exists.
 	var wsInactive int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active)
 		VALUES ('Titles Workspace Inactive', 'TWSD', 'titles batch fixture', false)
 		RETURNING id

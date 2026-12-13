@@ -19,20 +19,20 @@ func seedVirtualRequestType(t *testing.T) (*testutils.TestDB, int) {
 	}
 
 	var workspaceID, itemTypeID, channelID, requestTypeID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Virtual requests', 'VREQ') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Virtual requests', 'VREQ') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO item_types (name) VALUES ('Virtual request') RETURNING id`).Scan(&itemTypeID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO item_types (name) VALUES ('Virtual request') RETURNING id`).Scan(&itemTypeID); err != nil {
 		t.Fatalf("insert item type: %v", err)
 	}
 	channelConfig := fmt.Sprintf(`{"form_slug":"virtual","form_workspace_ids":[%d]}`, workspaceID)
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config, public_slug)
 		VALUES ('Virtual form', 'form', 'inbound', 'enabled', ?, 'virtual') RETURNING id
 	`, channelConfig).Scan(&channelID); err != nil {
 		t.Fatalf("insert channel: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO request_types (channel_id, name, item_type_id, workspace_id, is_active)
 		VALUES (?, 'Virtual request', ?, ?, true) RETURNING id
 	`, channelID, itemTypeID, workspaceID).Scan(&requestTypeID); err != nil {

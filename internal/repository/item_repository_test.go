@@ -401,7 +401,7 @@ func setupRepositoryTestData(t *testing.T, tdb *testutils.TestDB) *RepositoryTes
 
 	// Create workspace
 	var workspaceID64 int64
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, created_at, updated_at)
 		VALUES ('Test Workspace', 'TST', 'Test workspace', ?, ?)
 		RETURNING id
@@ -427,7 +427,7 @@ func setupRepositoryTestData(t *testing.T, tdb *testutils.TestDB) *RepositoryTes
 	err = tdb.DB.QueryRow("SELECT id FROM users LIMIT 1").Scan(&userID)
 	if err != nil {
 		var userID64 int64
-		if err := tdb.DB.QueryRow(`
+		if err := tdb.DB.QueryRowWrite(`
 			INSERT INTO users (username, email, first_name, last_name, password_hash, created_at, updated_at)
 			VALUES ('testuser', 'test@example.com', 'Test', 'User', 'hash', ?, ?)
 			RETURNING id
@@ -441,7 +441,7 @@ func setupRepositoryTestData(t *testing.T, tdb *testutils.TestDB) *RepositoryTes
 	// all items; the "r0"/"r1"/"h*" prefixes keep these test rows distinct
 	// from each other when the in-memory SQLite cache is shared across tests.
 	var itemID64 int64
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, status_id, is_task,
 		                   frac_index, path, created_at, updated_at)
 		VALUES (?, 1, 'Test Item', 'Test Description', ?, false, 'r0', '/1/', ?, ?)
@@ -473,7 +473,7 @@ func setupHierarchyTestData(t *testing.T, tdb *testutils.TestDB) *HierarchyTestD
 
 	// Create workspace
 	var workspaceID64 int64
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, created_at, updated_at)
 		VALUES ('Hierarchy Test', 'HRC', 'Hierarchy test workspace', ?, ?)
 		RETURNING id
@@ -494,7 +494,7 @@ func setupHierarchyTestData(t *testing.T, tdb *testutils.TestDB) *HierarchyTestD
 	err = tdb.DB.QueryRow("SELECT id FROM users LIMIT 1").Scan(&userID)
 	if err != nil {
 		var userID64 int64
-		if err := tdb.DB.QueryRow(`
+		if err := tdb.DB.QueryRowWrite(`
 			INSERT INTO users (username, email, first_name, last_name, password_hash, created_at, updated_at)
 			VALUES ('hierarchyuser', 'hierarchy@example.com', 'Hierarchy', 'User', 'hash', ?, ?)
 			RETURNING id
@@ -509,7 +509,7 @@ func setupHierarchyTestData(t *testing.T, tdb *testutils.TestDB) *HierarchyTestD
 	// cache is shared across tests; frac_index has a global UNIQUE
 	// index that rejects duplicates.
 	var parentID64 int64
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, status_id, is_task,
 		                   frac_index, path, created_at, updated_at)
 		VALUES (?, 1, 'Parent Item', 'Parent Description', ?, false, 'h0', '/1/', ?, ?)
@@ -521,7 +521,7 @@ func setupHierarchyTestData(t *testing.T, tdb *testutils.TestDB) *HierarchyTestD
 
 	// Create child items
 	var childID1Int64 int64
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, status_id, is_task,
 		                   parent_id, frac_index, path, created_at, updated_at)
 		VALUES (?, 2, 'Child Item 1', 'Child 1 Description', ?, false, ?, 'h1', '/1/2/', ?, ?)
@@ -532,7 +532,7 @@ func setupHierarchyTestData(t *testing.T, tdb *testutils.TestDB) *HierarchyTestD
 	childID1 := int(childID1Int64)
 
 	var childID2Int64 int64
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, status_id, is_task,
 		                   parent_id, frac_index, path, created_at, updated_at)
 		VALUES (?, 3, 'Child Item 2', 'Child 2 Description', ?, false, ?, 'h2', '/1/3/', ?, ?)

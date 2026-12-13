@@ -71,20 +71,20 @@ func newSLASideEffectFixture(t *testing.T) *slaSideEffectFixture {
 	db := tdb.GetDatabase()
 
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('SLA FX', 'SLAFX') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('SLA FX', 'SLAFX') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	var itemID int
-	if err := db.QueryRow(`INSERT INTO items (workspace_id, workspace_item_number, title, frac_index) VALUES (?, 7, 'Overdue ticket', ?) RETURNING id`,
+	if err := db.QueryRowWrite(`INSERT INTO items (workspace_id, workspace_item_number, title, frac_index) VALUES (?, 7, 'Overdue ticket', ?) RETURNING id`,
 		workspaceID, testutils.NextTestFracIndex()).Scan(&itemID); err != nil {
 		t.Fatalf("insert item: %v", err)
 	}
 	var metricID int
-	if err := db.QueryRow(`INSERT INTO sla_metrics (workspace_id, name, is_active) VALUES (?, 'First response', true) RETURNING id`, workspaceID).Scan(&metricID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO sla_metrics (workspace_id, name, is_active) VALUES (?, 'First response', true) RETURNING id`, workspaceID).Scan(&metricID); err != nil {
 		t.Fatalf("insert metric: %v", err)
 	}
 	var adminID int
-	if err := db.QueryRow(`INSERT INTO users (email, username, first_name, last_name)
+	if err := db.QueryRowWrite(`INSERT INTO users (email, username, first_name, last_name)
 		VALUES ('sla-admin@example.com', 'sla-admin', 'SLA', 'Admin') RETURNING id`).Scan(&adminID); err != nil {
 		t.Fatalf("insert admin: %v", err)
 	}
@@ -96,7 +96,7 @@ func newSLASideEffectFixture(t *testing.T) *slaSideEffectFixture {
 	// One configuration set per fixture, mapped to the workspace, so the
 	// notification rule cache resolves rules for this workspace at construction.
 	var configSetID int
-	if err := db.QueryRow(`INSERT INTO configuration_sets (name, description, is_default) VALUES ('SLA config', '', false) RETURNING id`).Scan(&configSetID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO configuration_sets (name, description, is_default) VALUES ('SLA config', '', false) RETURNING id`).Scan(&configSetID); err != nil {
 		t.Fatalf("insert configuration set: %v", err)
 	}
 	if _, err := db.Exec(`INSERT INTO workspace_configuration_sets (workspace_id, configuration_set_id) VALUES (?, ?)`,
@@ -151,7 +151,7 @@ func (f *slaSideEffectFixture) enableNotification(t *testing.T, eventType string
 	t.Helper()
 	var settingID int
 	if f.settingID == 0 {
-		if err := f.db.QueryRow(`INSERT INTO notification_settings (name, is_active) VALUES ('SLA setting', true) RETURNING id`).Scan(&settingID); err != nil {
+		if err := f.db.QueryRowWrite(`INSERT INTO notification_settings (name, is_active) VALUES ('SLA setting', true) RETURNING id`).Scan(&settingID); err != nil {
 			t.Fatalf("insert notification setting: %v", err)
 		}
 		f.settingID = settingID
@@ -173,7 +173,7 @@ func (f *slaSideEffectFixture) enableNotification(t *testing.T, eventType string
 func (f *slaSideEffectFixture) enableAction(t *testing.T, trigger string) int {
 	t.Helper()
 	var id int
-	if err := f.db.QueryRow(`INSERT INTO actions (workspace_id, name, trigger_type, is_enabled)
+	if err := f.db.QueryRowWrite(`INSERT INTO actions (workspace_id, name, trigger_type, is_enabled)
 		VALUES (?, 'Page on-call', ?, true) RETURNING id`, f.workspaceID, trigger).Scan(&id); err != nil {
 		t.Fatalf("insert action: %v", err)
 	}

@@ -31,7 +31,7 @@ func newCustomWidgetEnv(t *testing.T) (*CustomWidgetHandler, *testutils.TestDB) 
 func insertWidgetUser(t *testing.T, tdb *testutils.TestDB, email, username string) int {
 	t.Helper()
 	var userID int
-	if err := tdb.GetDatabase().QueryRow(`
+	if err := tdb.GetDatabase().QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES (?, ?, 'Widget', 'User') RETURNING id
 	`, email, username).Scan(&userID); err != nil {

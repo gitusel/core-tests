@@ -29,7 +29,7 @@ func TestFindAllWithDetails_CompletedSince(t *testing.T) {
 
 	// Workspace
 	var wsID64 int64
-	must(tdb.DB.QueryRow(`
+	must(tdb.DB.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, created_at, updated_at)
 		VALUES ('Completed Since', 'CSN', '', ?, ?) RETURNING id
 	`, now, now).Scan(&wsID64), "create workspace")
@@ -37,19 +37,19 @@ func TestFindAllWithDetails_CompletedSince(t *testing.T) {
 
 	// Status categories: one open (is_completed = false), one done (is_completed = true).
 	var openCatID, doneCatID int64
-	must(tdb.DB.QueryRow(`
+	must(tdb.DB.QueryRowWrite(`
 		INSERT INTO status_categories (name, color, is_completed) VALUES ('Open CSN', '#3b82f6', false) RETURNING id
 	`).Scan(&openCatID), "create open category")
-	must(tdb.DB.QueryRow(`
+	must(tdb.DB.QueryRowWrite(`
 		INSERT INTO status_categories (name, color, is_completed) VALUES ('Done CSN', '#22c55e', true) RETURNING id
 	`).Scan(&doneCatID), "create done category")
 
 	// Statuses
 	var openStatusID, doneStatusID int64
-	must(tdb.DB.QueryRow(`
+	must(tdb.DB.QueryRowWrite(`
 		INSERT INTO statuses (name, category_id) VALUES ('Open CSN', ?) RETURNING id
 	`, openCatID).Scan(&openStatusID), "create open status")
-	must(tdb.DB.QueryRow(`
+	must(tdb.DB.QueryRowWrite(`
 		INSERT INTO statuses (name, category_id) VALUES ('Done CSN', ?) RETURNING id
 	`, doneCatID).Scan(&doneStatusID), "create done status")
 
@@ -57,7 +57,7 @@ func TestFindAllWithDetails_CompletedSince(t *testing.T) {
 	var userID int
 	if err := tdb.DB.QueryRow("SELECT id FROM users LIMIT 1").Scan(&userID); err != nil {
 		var userID64 int64
-		must(tdb.DB.QueryRow(`
+		must(tdb.DB.QueryRowWrite(`
 			INSERT INTO users (username, email, first_name, last_name, password_hash, created_at, updated_at)
 			VALUES ('csnuser', 'csn@example.com', 'CSN', 'User', 'hash', ?, ?) RETURNING id
 		`, now, now).Scan(&userID64), "create user")
@@ -68,7 +68,7 @@ func TestFindAllWithDetails_CompletedSince(t *testing.T) {
 	createItem := func(num int, title, frac string, statusID int64) int {
 		t.Helper()
 		var id64 int64
-		must(tdb.DB.QueryRow(`
+		must(tdb.DB.QueryRowWrite(`
 			INSERT INTO items (workspace_id, workspace_item_number, title, description, status_id, is_task,
 			                   frac_index, path, created_at, updated_at)
 			VALUES (?, ?, ?, '', ?, false, ?, ?, ?, ?) RETURNING id

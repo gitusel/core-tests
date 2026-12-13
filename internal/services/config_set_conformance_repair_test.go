@@ -21,14 +21,14 @@ func TestReferencedWorkflowIDsByNameScopesToAddressedSet(t *testing.T) {
 
 	insertWorkflow := func(name string) int {
 		var id int
-		if err := db.QueryRow(`INSERT INTO workflows (name) VALUES (?) RETURNING id`, name).Scan(&id); err != nil {
+		if err := db.QueryRowWrite(`INSERT INTO workflows (name) VALUES (?) RETURNING id`, name).Scan(&id); err != nil {
 			t.Fatalf("insert workflow %q: %v", name, err)
 		}
 		return id
 	}
 	insertSet := func(name string, workflowID *int) int {
 		var id int
-		if err := db.QueryRow(`INSERT INTO configuration_sets (name, workflow_id) VALUES (?, ?) RETURNING id`, name, workflowID).Scan(&id); err != nil {
+		if err := db.QueryRowWrite(`INSERT INTO configuration_sets (name, workflow_id) VALUES (?, ?) RETURNING id`, name, workflowID).Scan(&id); err != nil {
 			t.Fatalf("insert configuration set %q: %v", name, err)
 		}
 		return id

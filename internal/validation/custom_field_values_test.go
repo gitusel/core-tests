@@ -87,7 +87,7 @@ func TestValidateAndNormalizeCustomFieldValues_NumberAndDate(t *testing.T) {
 func insertCustomField(t *testing.T, tdb *testutils.TestDB, name, fieldType, options string) string {
 	t.Helper()
 	var id int
-	err := tdb.QueryRow(`
+	err := tdb.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type, options, required, display_order, system_default, created_at, updated_at)
 		VALUES (?, ?, ?, FALSE, 1, FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`, name, fieldType, options).Scan(&id)
@@ -322,7 +322,7 @@ func TestValidateAndNormalizeCustomFieldValues_Milestones(t *testing.T) {
 func insertMilestone(t *testing.T, tdb *testutils.TestDB, name string) int {
 	t.Helper()
 	var id int
-	err := tdb.QueryRow(`
+	err := tdb.QueryRowWrite(`
 		INSERT INTO milestones (name, status, is_global, position)
 		VALUES (?, 'planning', TRUE, 0) RETURNING id
 	`, name).Scan(&id)

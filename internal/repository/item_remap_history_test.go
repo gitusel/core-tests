@@ -61,7 +61,7 @@ func TestRemapFieldForWorkspacesTxAsUser_RecordsHistoryForEachItem(t *testing.T)
 	if err := tdb.QueryRow(`SELECT category_id FROM statuses WHERE id = ?`, data.StatusID).Scan(&categoryID); err != nil {
 		t.Fatalf("read seeded status category: %v", err)
 	}
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO statuses (name, category_id) VALUES (?, ?) RETURNING id
 	`, "Remapped"+time.Now().Format("150405.000000000"), categoryID).Scan(&targetStatus); err != nil {
 		t.Fatalf("insert target status: %v", err)
@@ -111,7 +111,7 @@ func TestRemapFieldForWorkspacesTx_RecordsSystemAttributedHistory(t *testing.T) 
 	itemID, _ := seedRemapItems(t, tdb, data.StatusID)
 
 	var targetPriority int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO priorities (name) VALUES (?) RETURNING id
 	`, "Remapped"+time.Now().Format("150405.000000000")).Scan(&targetPriority); err != nil {
 		t.Fatalf("insert target priority: %v", err)

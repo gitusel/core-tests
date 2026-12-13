@@ -26,7 +26,7 @@ func seedHubInboxItem(t *testing.T, tdb *testutils.TestDB, channelConfig, fracIn
 	now := time.Now()
 
 	var userID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO users (username, email, first_name, last_name, password_hash, created_at, updated_at)
 		VALUES ('hub-user', 'hub-user@example.com', 'Hub', 'User', 'hash', ?, ?) RETURNING id
 	`, now, now).Scan(&userID); err != nil {
@@ -34,7 +34,7 @@ func seedHubInboxItem(t *testing.T, tdb *testutils.TestDB, channelConfig, fracIn
 	}
 
 	var workspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, created_at, updated_at)
 		VALUES ('Hub Workspace', 'HUB', 'hub test', ?, ?) RETURNING id
 	`, now, now).Scan(&workspaceID); err != nil {
@@ -52,7 +52,7 @@ func seedHubInboxItem(t *testing.T, tdb *testutils.TestDB, channelConfig, fracIn
 	`, channelConfig)
 
 	var customerID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO portal_customers (name, email, created_at, updated_at)
 		VALUES ('Portal Customer', 'portal-customer@example.com', ?, ?) RETURNING id
 	`, now, now).Scan(&customerID); err != nil {
@@ -60,7 +60,7 @@ func seedHubInboxItem(t *testing.T, tdb *testutils.TestDB, channelConfig, fracIn
 	}
 
 	var itemID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, status_id, is_task,
 		                   frac_index, path, channel_id, creator_id, creator_portal_customer_id, created_at, updated_at)
 		VALUES (?, 1, 'Portal request', 'Please help', ?, false, ?, '/1/', ?, ?, ?, ?, ?)

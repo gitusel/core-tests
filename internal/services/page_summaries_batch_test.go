@@ -20,7 +20,7 @@ func TestPageApplicationService_ListSummariesAcrossWorkspaces(t *testing.T) {
 	data := tdb.SeedTestData(t)
 
 	var wsB int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active)
 		VALUES ('Summaries Workspace B', 'SWSB', 'summaries batch fixture', true)
 		RETURNING id
@@ -35,7 +35,7 @@ func TestPageApplicationService_ListSummariesAcrossWorkspaces(t *testing.T) {
 	}
 
 	var wsInactive int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active)
 		VALUES ('Summaries Workspace Inactive', 'SWSD', 'summaries batch fixture', false)
 		RETURNING id

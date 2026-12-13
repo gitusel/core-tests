@@ -25,7 +25,7 @@ func newMilestoneCommentFixture(t *testing.T) (*MilestoneCommentRepository, data
 		t.Fatal(err)
 	}
 	var milestoneID int
-	if err := db.QueryRow(`INSERT INTO milestones (name, description, status, is_global)
+	if err := db.QueryRowWrite(`INSERT INTO milestones (name, description, status, is_global)
 		VALUES ('Global hub', '', 'planning', true) RETURNING id`).Scan(&milestoneID); err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +122,7 @@ func TestMilestoneCommentRepositoryFeed(t *testing.T) {
 	ids := make([]int, 4)
 	// The middle two share a timestamp.
 	for i, at := range []time.Time{base, base.Add(time.Hour), base.Add(time.Hour), base.Add(2 * time.Hour)} {
-		if err := db.QueryRow(`INSERT INTO milestone_comments (milestone_id, author_id, content, created_at, updated_at)
+		if err := db.QueryRowWrite(`INSERT INTO milestone_comments (milestone_id, author_id, content, created_at, updated_at)
 			VALUES (?, 1, 'c', ?, ?) RETURNING id`, milestoneID, at, at).Scan(&ids[i]); err != nil {
 			t.Fatal(err)
 		}

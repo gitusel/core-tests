@@ -21,7 +21,7 @@ func TestGetCustomerSurfacesDeactivationState(t *testing.T) {
 	ctx := context.Background()
 
 	var customerID int64
-	if err := db.QueryRowContext(ctx,
+	if err := db.QueryRowWriteContext(ctx,
 		`INSERT INTO portal_customers (name, email) VALUES ('Passkey Subject', 'pk@test.local') RETURNING id`,
 	).Scan(&customerID); err != nil {
 		t.Fatalf("seed customer: %v", err)

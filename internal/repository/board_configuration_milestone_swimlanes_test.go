@@ -15,7 +15,7 @@ func TestBoardConfigurationRepositoryMilestoneSwimlanes(t *testing.T) {
 	defer tdb.Close()
 
 	var workspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key) VALUES ('Milestone board', 'MSB') RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("create workspace: %v", err)

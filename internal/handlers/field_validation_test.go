@@ -28,7 +28,7 @@ func seedRequestTypeWithCustomFields(t *testing.T, db database.Database, rtID in
 		t.Fatalf("no seeded item_type: %v", err)
 	}
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active)
 		VALUES (?, ?, true) RETURNING id
 	`, "Workspace RT "+strconv.Itoa(rtID), "RT"+strconv.Itoa(rtID)).Scan(&workspaceID); err != nil {
@@ -40,10 +40,10 @@ func seedRequestTypeWithCustomFields(t *testing.T, db database.Database, rtID in
 		VALUES (?, 'portal', 'inbound', 'enabled', ?)
 	`, "ch-rt-"+strconv.Itoa(rtID), `{"portal_workspace_ids":[`+strconv.Itoa(workspaceID)+`]}`)
 	var configSetID, screenID int
-	if err := db.QueryRow(`INSERT INTO configuration_sets (name) VALUES (?) RETURNING id`, "Config RT "+strconv.Itoa(rtID)).Scan(&configSetID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO configuration_sets (name) VALUES (?) RETURNING id`, "Config RT "+strconv.Itoa(rtID)).Scan(&configSetID); err != nil {
 		t.Fatalf("seed configuration set: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO screens (name) VALUES (?) RETURNING id`, "Create RT "+strconv.Itoa(rtID)).Scan(&screenID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO screens (name) VALUES (?) RETURNING id`, "Create RT "+strconv.Itoa(rtID)).Scan(&screenID); err != nil {
 		t.Fatalf("seed create screen: %v", err)
 	}
 	if _, err := db.Exec(`INSERT INTO workspace_configuration_sets (workspace_id, configuration_set_id) VALUES (?, ?)`, workspaceID, configSetID); err != nil {

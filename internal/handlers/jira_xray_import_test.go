@@ -42,7 +42,7 @@ func TestImportXrayTestCaseCreatesOrderedStepsAndMapping(t *testing.T) {
 	defer func() { _ = tdb.Close() }()
 
 	var workspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key) VALUES ('Quality', 'QA') RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
@@ -281,7 +281,7 @@ func createXrayImportTestJob(
 ) int {
 	t.Helper()
 	var workspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key) VALUES ('Quality', 'QA') RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)

@@ -119,7 +119,7 @@ func TestSaveOAuthTokensStoresConfiguredMailbox(t *testing.T) {
 		t.Fatalf("marshal channel config: %v", err)
 	}
 	var channelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels(name, type, direction, config)
 		VALUES ('Email', 'email', 'inbound', ?) RETURNING id
 	`, string(raw)).Scan(&channelID); err != nil {
@@ -184,7 +184,7 @@ func TestCredentialLeaseSerializesRefreshAcrossManagers(t *testing.T) {
 		t.Fatalf("marshal channel config: %v", err)
 	}
 	var channelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels(name, type, direction, config)
 		VALUES ('Email', 'email', 'inbound', ?) RETURNING id
 	`, string(raw)).Scan(&channelID); err != nil {

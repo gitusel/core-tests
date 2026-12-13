@@ -165,7 +165,7 @@ func TestGlobalRankMigrationSchedulerDrainsActiveBatchesWithoutIdleInterval(t *t
 	tdb := testutils.CreateTestDB(t, true)
 	defer tdb.Close()
 	var workspaceID int
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active, is_personal)
 		VALUES ('Scheduler drain', 'SDRAIN', '', ?, ?) RETURNING id`, true, false).Scan(&workspaceID); err != nil {
 		t.Fatalf("create workspace: %v", err)

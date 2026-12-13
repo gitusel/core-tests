@@ -47,7 +47,7 @@ func createFracIndexTestWorkspace(t testing.TB, db database.Database) int {
 	// so the helper works on both SQLite and Postgres — Postgres rejects
 	// integer literals for boolean columns and has no LastInsertId.
 	var id int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active, is_personal, created_at, updated_at)
 		VALUES ('Frac Test', 'FRAC', 'Test', ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id
@@ -61,7 +61,7 @@ func createFracIndexTestWorkspace(t testing.TB, db database.Database) int {
 func insertItemWithFracIndex(t testing.TB, db database.Database, workspaceID, number int, fracIndex string) int64 {
 	t.Helper()
 	var id int64
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, is_task, frac_index, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id

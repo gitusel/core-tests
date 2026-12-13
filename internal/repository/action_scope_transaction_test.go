@@ -25,7 +25,7 @@ func newActionScopeTestDB(t *testing.T) database.Database {
 func insertActionScopeWorkspace(t *testing.T, db database.Database) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active, is_personal)
 		VALUES ('Action scope', 'ACT', '', true, false)
 		RETURNING id

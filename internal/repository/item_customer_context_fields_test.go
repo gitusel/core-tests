@@ -20,7 +20,7 @@ func TestFindByIDWithDetailsExposesRequesterOrganisation(t *testing.T) {
 	now := time.Now()
 
 	var orgID int64
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO customer_organisations (name, email, description, active, created_at, updated_at)
 		VALUES ('Acme Inc', 'hello@acme.example', '', true, ?, ?)
 		RETURNING id
@@ -29,7 +29,7 @@ func TestFindByIDWithDetailsExposesRequesterOrganisation(t *testing.T) {
 	}
 
 	var customerID int64
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO portal_customers (name, email, customer_organisation_id, created_at, updated_at)
 		VALUES ('Jane Doe', 'jane@acme.example', ?, ?, ?)
 		RETURNING id
@@ -38,7 +38,7 @@ func TestFindByIDWithDetailsExposesRequesterOrganisation(t *testing.T) {
 	}
 
 	var workspaceID int64
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, created_at, updated_at)
 		VALUES ('Requester Context', 'RCX', '', ?, ?)
 		RETURNING id
@@ -47,7 +47,7 @@ func TestFindByIDWithDetailsExposesRequesterOrganisation(t *testing.T) {
 	}
 
 	var itemID int64
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, is_task, creator_portal_customer_id, frac_index, path, created_at, updated_at)
 		VALUES (?, 1, 'Printer down', 'Cannot print', false, ?, 'rc0', '/1/', ?, ?)
 		RETURNING id
@@ -85,7 +85,7 @@ func TestFindByIDWithDetailsLeavesOrganisationEmptyForInternalCreator(t *testing
 	now := time.Now()
 
 	var workspaceID int64
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, created_at, updated_at)
 		VALUES ('Internal Only', 'INT', '', ?, ?)
 		RETURNING id
@@ -94,7 +94,7 @@ func TestFindByIDWithDetailsLeavesOrganisationEmptyForInternalCreator(t *testing
 	}
 
 	var itemID int64
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, is_task, frac_index, path, created_at, updated_at)
 		VALUES (?, 1, 'Internal task', 'Internal only', false, 'in0', '/1/', ?, ?)
 		RETURNING id

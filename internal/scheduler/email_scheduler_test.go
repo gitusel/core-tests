@@ -36,7 +36,7 @@ func TestEmailSchedulerDefersUIDUntilTrackingClaimRecovers(t *testing.T) {
 		t.Fatalf("marshal channel config: %v", err)
 	}
 	var channelID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Claim recovery', 'email', 'inbound', 'enabled', ?)
 		RETURNING id
@@ -183,7 +183,7 @@ func TestEmailScheduler_PoisonMessageDroppedAfterMaxAttempts(t *testing.T) {
 	// A channel row must exist for the email_channel_state FK; its stored
 	// config is irrelevant here because providerForChannel is overridden.
 	var channelID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Support', 'email', 'inbound', 'enabled', '{}')
 		RETURNING id
@@ -195,7 +195,7 @@ func TestEmailScheduler_PoisonMessageDroppedAfterMaxAttempts(t *testing.T) {
 	// deterministically and the message looks like poison. The watermark is
 	// per intake.
 	var intakeID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO intakes (mailbox_id, folder, workspace_id, status)
 		VALUES (?, 'INBOX', 0, 'enabled')
 		RETURNING id

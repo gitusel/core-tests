@@ -19,19 +19,19 @@ func seedInactiveAssetGroupFixture(t *testing.T) (database.Database, *AssetRepos
 	db := tdb.GetDatabase()
 
 	var userID, setID, groupID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES ('inactive-asset-group@example.com', 'inactive-asset-group', 'Inactive', 'Group')
 		RETURNING id
 	`).Scan(&userID); err != nil {
 		t.Fatalf("insert user: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO asset_management_sets (name) VALUES ('Inactive group set') RETURNING id
 	`).Scan(&setID); err != nil {
 		t.Fatalf("insert asset set: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO groups (name, is_active) VALUES ('Asset administrators', FALSE) RETURNING id
 	`).Scan(&groupID); err != nil {
 		t.Fatalf("insert group: %v", err)
@@ -149,7 +149,7 @@ func TestFindSetGroupRolesResolvesGroupNameNotTeamName(t *testing.T) {
 	db, repo, _, setID, groupID := seedInactiveAssetGroupFixture(t)
 
 	var teamID int
-	if err := db.QueryRow(`INSERT INTO teams (name) VALUES ('Unrelated team name') RETURNING id`).Scan(&teamID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO teams (name) VALUES ('Unrelated team name') RETURNING id`).Scan(&teamID); err != nil {
 		t.Fatalf("insert team: %v", err)
 	}
 	// Force the team_groups row to share the group's id so the old

@@ -51,28 +51,28 @@ func (env commentFeedEnv) addApprovalFeedRow(t *testing.T, content string, creat
 func (env commentFeedEnv) addApprovalFeedRowAs(t *testing.T, content string, createdAt time.Time, actorUserID int) {
 	t.Helper()
 	var workflowID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO workflows (name, description, is_default)
 		VALUES ('comment-feed-pagination', '', false) RETURNING id
 	`).Scan(&workflowID); err != nil {
 		t.Fatalf("insert workflow: %v", err)
 	}
 	var transitionID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO workflow_transitions (workflow_id, from_status_id, to_status_id)
 		VALUES (?, ?, ?) RETURNING id
 	`, workflowID, env.status, env.status).Scan(&transitionID); err != nil {
 		t.Fatalf("insert transition: %v", err)
 	}
 	var approvalSetID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO approval_sets (name, workflow_id)
 		VALUES ('comment-feed-pagination', ?) RETURNING id
 	`, workflowID).Scan(&approvalSetID); err != nil {
 		t.Fatalf("insert approval set: %v", err)
 	}
 	var approvalSetStatusID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO approval_set_statuses
 			(approval_set_id, status_id, approve_transition_id, deny_transition_id)
 		VALUES (?, ?, ?, ?) RETURNING id
@@ -80,7 +80,7 @@ func (env commentFeedEnv) addApprovalFeedRowAs(t *testing.T, content string, cre
 		t.Fatalf("insert approval set status: %v", err)
 	}
 	var requestID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO approval_requests
 			(item_id, approval_set_status_id, status_id, triggered_by_user_id, status)
 		VALUES (?, ?, ?, ?, 'approved') RETURNING id
@@ -99,7 +99,7 @@ func (env commentFeedEnv) addApprovalFeedRowAs(t *testing.T, content string, cre
 func TestCommentService_GetFeedByItemIDFiltersApprovalAgentOwnerAttribution(t *testing.T) {
 	env := newCommentFeedEnv(t)
 	var ownerID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES ('approval-owner@example.test', 'approval-owner', 'Approval', 'Owner')
 		RETURNING id
@@ -107,7 +107,7 @@ func TestCommentService_GetFeedByItemIDFiltersApprovalAgentOwnerAttribution(t *t
 		t.Fatalf("insert owner: %v", err)
 	}
 	var agentID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_agent, agent_owner_user_id)
 		VALUES ('approval-agent@example.test', 'approval-agent', 'Approval', 'Agent', true, ?)
 		RETURNING id

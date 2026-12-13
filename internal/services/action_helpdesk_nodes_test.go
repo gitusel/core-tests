@@ -31,15 +31,15 @@ func newCannedResponseItemFixture(t *testing.T) *cannedResponseItemFixture {
 	db := tdb.GetDatabase()
 
 	var userID int
-	if err := db.QueryRow(`INSERT INTO users (email, username, first_name, last_name) VALUES ('agent2@test.local', 'agent2', 'Ann', 'Agent') RETURNING id`).Scan(&userID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO users (email, username, first_name, last_name) VALUES ('agent2@test.local', 'agent2', 'Ann', 'Agent') RETURNING id`).Scan(&userID); err != nil {
 		t.Fatalf("insert user: %v", err)
 	}
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Node WS', 'NODEWS') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Node WS', 'NODEWS') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	var itemID int
-	if err := db.QueryRow(`INSERT INTO items (workspace_id, workspace_item_number, title, description, frac_index, creator_id) VALUES (?, 5, 'Crashed portal', 'details', ?, ?) RETURNING id`,
+	if err := db.QueryRowWrite(`INSERT INTO items (workspace_id, workspace_item_number, title, description, frac_index, creator_id) VALUES (?, 5, 'Crashed portal', 'details', ?, ?) RETURNING id`,
 		workspaceID, testutils.NextTestFracIndex(), userID).Scan(&itemID); err != nil {
 		t.Fatalf("insert item: %v", err)
 	}
@@ -342,7 +342,7 @@ func TestAdjustLabelsExecutorAddsRemovesAndReportsMissing(t *testing.T) {
 	var addA, addB, removeMe int
 	for _, name := range []string{"vip", "escalated", "temporary"} {
 		var id int
-		if err := f.db.QueryRow(`INSERT INTO labels (name) VALUES (?) RETURNING id`, name).Scan(&id); err != nil {
+		if err := f.db.QueryRowWrite(`INSERT INTO labels (name) VALUES (?) RETURNING id`, name).Scan(&id); err != nil {
 			t.Fatalf("insert label %s: %v", name, err)
 		}
 		switch name {

@@ -451,7 +451,7 @@ func TestTeamHandler_AddGroups_Success(t *testing.T) {
 
 	// Create a group
 	var groupID int
-	err := tdb.GetDatabase().QueryRow(`
+	err := tdb.GetDatabase().QueryRowWrite(`
 		INSERT INTO groups (name, description, is_active, created_at, updated_at)
 		VALUES ('Test Group', 'desc', true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id
@@ -516,7 +516,7 @@ func TestTeamHandler_RemoveGroups_Success(t *testing.T) {
 
 	// Create and add group
 	var groupID int
-	err := tdb.GetDatabase().QueryRow(`
+	err := tdb.GetDatabase().QueryRowWrite(`
 		INSERT INTO groups (name, description, is_active, created_at, updated_at)
 		VALUES ('Removable Group', 'desc', true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id

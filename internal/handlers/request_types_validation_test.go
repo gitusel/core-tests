@@ -25,7 +25,7 @@ func newRequestTypeValidationFixture(t *testing.T) (*RequestTypeHandler, int, in
 	}
 
 	var channelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status)
 		VALUES ('Request type validation channel', 'portal', 'inbound', 'enabled')
 		RETURNING id
@@ -34,14 +34,14 @@ func newRequestTypeValidationFixture(t *testing.T) (*RequestTypeHandler, int, in
 	}
 
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key) VALUES ('Validation workspace', 'VALW') RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("create validation workspace: %v", err)
 	}
 
 	var requestTypeID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO request_types (channel_id, name, item_type_id, workspace_id, config)
 		VALUES (?, 'Existing request type', ?, ?, '{}')
 		RETURNING id

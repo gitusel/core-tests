@@ -31,7 +31,7 @@ func (f *slaFixture) insertCycle(t *testing.T, cycle *models.ItemSLACycle) int64
 func (f *slaFixture) insertItem(t *testing.T, number int) int {
 	t.Helper()
 	var id int
-	if err := f.db.QueryRow(`INSERT INTO items (workspace_id, workspace_item_number, title, description, frac_index) VALUES (?, ?, 'Second', '', ?) RETURNING id`,
+	if err := f.db.QueryRowWrite(`INSERT INTO items (workspace_id, workspace_item_number, title, description, frac_index) VALUES (?, ?, 'Second', '', ?) RETURNING id`,
 		f.workspaceID, number, testutils.NextTestFracIndex()).Scan(&id); err != nil {
 		t.Fatalf("insert item: %v", err)
 	}

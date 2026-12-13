@@ -27,7 +27,7 @@ func newMilestoneReleaseTestService(t *testing.T) (*PlanningService, database.Da
 func insertGlobalMilestone(t *testing.T, db database.Database, name string) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(`INSERT INTO milestones(name, description, status, is_global) VALUES (?, '', 'planning', true) RETURNING id`, name).Scan(&id); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO milestones(name, description, status, is_global) VALUES (?, '', 'planning', true) RETURNING id`, name).Scan(&id); err != nil {
 		t.Fatal(err)
 	}
 	return id

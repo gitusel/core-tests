@@ -37,7 +37,7 @@ func TestValidateParentForItemType_GenericSubtaskContract(t *testing.T) {
 	nextNumber := 100
 	for _, level := range []int{-1, 0, 1, 2} {
 		var id int
-		if err := tdb.QueryRow(`
+		if err := tdb.QueryRowWrite(`
 			INSERT INTO items (workspace_id, workspace_item_number, item_type_id, title, frac_index)
 			VALUES (?, ?, ?, ?, ?)
 			RETURNING id
@@ -105,7 +105,7 @@ func TestValidateItemTypePlacement_GenericSubtaskCannotHaveChildren(t *testing.T
 	}
 
 	var parentID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, item_type_id, title, frac_index)
 		VALUES (?, 199, ?, 'Parent', ?)
 		RETURNING id
@@ -114,7 +114,7 @@ func TestValidateItemTypePlacement_GenericSubtaskCannotHaveChildren(t *testing.T
 	}
 
 	var itemID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, item_type_id, title, parent_id, frac_index)
 		VALUES (?, 200, ?, 'Item with child', ?, ?)
 		RETURNING id

@@ -39,7 +39,7 @@ func newSCMProviderTestHandler(t *testing.T) (*SCMProviderHandler, database.Data
 func seedOAuthProvider(t *testing.T, db database.Database, slug string, enabled bool, restrictionMode string) int {
 	t.Helper()
 	var id int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO scm_providers
 		    (slug, name, provider_type, auth_method, enabled, oauth_client_id, workspace_restriction_mode)
 		VALUES (?, ?, 'github', 'oauth', ?, 'client-abc', ?)
@@ -54,7 +54,7 @@ func seedOAuthProvider(t *testing.T, db database.Database, slug string, enabled 
 func seedPATProvider(t *testing.T, db database.Database, slug string) int {
 	t.Helper()
 	var id int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO scm_providers
 		    (slug, name, provider_type, auth_method, enabled, workspace_restriction_mode)
 		VALUES (?, ?, 'github', 'pat', true, 'unrestricted')
@@ -69,7 +69,7 @@ func seedPATProvider(t *testing.T, db database.Database, slug string) int {
 func seedTestUser(t *testing.T, db database.Database, username string) int {
 	t.Helper()
 	var id int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES (?, ?, 'OAuth', 'Tester')
 		RETURNING id
@@ -83,7 +83,7 @@ func seedTestUser(t *testing.T, db database.Database, username string) int {
 func seedWorkspace(t *testing.T, db database.Database, key string) int {
 	t.Helper()
 	var id int
-	err := db.QueryRow(`INSERT INTO workspaces (key, name) VALUES (?, ?) RETURNING id`, key, key).Scan(&id)
+	err := db.QueryRowWrite(`INSERT INTO workspaces (key, name) VALUES (?, ?) RETURNING id`, key, key).Scan(&id)
 	if err != nil {
 		t.Fatalf("seed workspace %s: %v", key, err)
 	}
@@ -102,7 +102,7 @@ func seedAllowlistEntry(t *testing.T, db database.Database, providerID, workspac
 func seedWorkspaceRole(t *testing.T, db database.Database, name string) int {
 	t.Helper()
 	var id int
-	err := db.QueryRow(`INSERT INTO workspace_roles (name) VALUES (?) RETURNING id`, name).Scan(&id)
+	err := db.QueryRowWrite(`INSERT INTO workspace_roles (name) VALUES (?) RETURNING id`, name).Scan(&id)
 	if err != nil {
 		t.Fatalf("seed role: %v", err)
 	}

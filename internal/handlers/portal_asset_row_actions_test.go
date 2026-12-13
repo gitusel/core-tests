@@ -46,7 +46,7 @@ func TestPortalBootstrapRowActionsExposeOnlyVisibleRequestTypes(t *testing.T) {
 	if err := db.QueryRow(`SELECT id FROM item_types LIMIT 1`).Scan(&itemTypeID); err != nil {
 		t.Fatalf("load item type: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO request_types (channel_id, name, item_type_id, workspace_id, is_active, visibility_group_ids)
 		VALUES (?, 'Hidden form', ?, ?, true, '[42]') RETURNING id
 	`, channelID, itemTypeID, workspaceID).Scan(&hiddenRT); err != nil {
@@ -58,7 +58,7 @@ func TestPortalBootstrapRowActionsExposeOnlyVisibleRequestTypes(t *testing.T) {
 		{"id":"ra2","label":"Hidden action","request_type_id":%d,"target_field":"asset_tag","source":"asset_tag"}
 	]}`, visibleRT, hiddenRT)
 	var assetSetID int
-	if err := db.QueryRow(`INSERT INTO asset_management_sets (name) VALUES ('Row action set') RETURNING id`).Scan(&assetSetID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO asset_management_sets (name) VALUES ('Row action set') RETURNING id`).Scan(&assetSetID); err != nil {
 		t.Fatalf("insert asset set: %v", err)
 	}
 	if _, err := db.ExecWrite(`INSERT INTO asset_set_portal_access (set_id) VALUES (?)`, assetSetID); err != nil {

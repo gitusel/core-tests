@@ -16,7 +16,7 @@ func TestIssueSyncSchedulerRunsOnlyWhileSyncIsEnabled(t *testing.T) {
 	db := tdb.GetDatabase()
 
 	var providerID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO scm_providers (slug, name, provider_type, auth_method, enabled)
 		VALUES ('issue-sync-scheduler', 'Issue Sync Scheduler', 'github', 'pat', true)
 		RETURNING id
@@ -24,14 +24,14 @@ func TestIssueSyncSchedulerRunsOnlyWhileSyncIsEnabled(t *testing.T) {
 		t.Fatalf("create SCM provider: %v", err)
 	}
 	var connectionID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspace_scm_connections (workspace_id, scm_provider_id, enabled)
 		VALUES (?, ?, true) RETURNING id
 	`, data.WorkspaceID, providerID).Scan(&connectionID); err != nil {
 		t.Fatalf("create SCM connection: %v", err)
 	}
 	var repositoryID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspace_repositories (
 			workspace_scm_connection_id, repository_external_id, repository_name, repository_url
 		) VALUES (?, 'scheduler', 'windshift/scheduler', 'https://example.com/windshift/scheduler') RETURNING id
@@ -39,7 +39,7 @@ func TestIssueSyncSchedulerRunsOnlyWhileSyncIsEnabled(t *testing.T) {
 		t.Fatalf("create repository: %v", err)
 	}
 	var configID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO issue_sync_configs (workspace_repository_id, sync_enabled)
 		VALUES (?, false) RETURNING id
 	`, repositoryID).Scan(&configID); err != nil {

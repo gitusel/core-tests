@@ -27,7 +27,7 @@ func newDailyBriefingHandler(t *testing.T) (*AIHandler, *models.User) {
 	db := tdb.GetDatabase()
 
 	var userID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users(email, username, first_name, last_name, is_active)
 		VALUES ('briefing@example.test', 'briefing-user', 'Briefing', 'User', true) RETURNING id
 	`).Scan(&userID); err != nil {

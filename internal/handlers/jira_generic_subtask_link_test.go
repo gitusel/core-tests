@@ -34,7 +34,7 @@ func TestJiraLinkParents_ValidatesGenericSubtaskSentinel(t *testing.T) {
 	insertItem := func(number, itemTypeID int, title string) int {
 		t.Helper()
 		var id int
-		if err := tdb.QueryRow(`
+		if err := tdb.QueryRowWrite(`
 			INSERT INTO items (workspace_id, workspace_item_number, item_type_id, title, description, frac_index)
 			VALUES (?, ?, ?, ?, '', ?)
 			RETURNING id

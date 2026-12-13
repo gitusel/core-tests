@@ -35,7 +35,7 @@ func TestHubHasPortalsCountsDisabledPortals(t *testing.T) {
 	}
 
 	var channelID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status)
 		VALUES ('Disabled portal', 'portal', 'inbound', 'disabled')
 		RETURNING id

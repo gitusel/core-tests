@@ -22,7 +22,7 @@ func newRequestTypeVisibilityFixture(t *testing.T) (*RequestTypeRepository, int,
 	}
 
 	var channelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status)
 		VALUES ('Visibility preservation channel', 'portal', 'inbound', 'enabled')
 		RETURNING id
@@ -31,14 +31,14 @@ func newRequestTypeVisibilityFixture(t *testing.T) (*RequestTypeRepository, int,
 	}
 
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key) VALUES ('Visibility workspace', 'VISW') RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("create visibility workspace: %v", err)
 	}
 
 	var requestTypeID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO request_types (channel_id, name, item_type_id, workspace_id, is_active, visibility_group_ids)
 		VALUES (?, 'Restricted request type', ?, ?, true, '[42]')
 		RETURNING id

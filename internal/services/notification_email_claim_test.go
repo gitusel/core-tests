@@ -21,7 +21,7 @@ func newNotificationClaimTestService(t *testing.T, suffix string) (database.Data
 	db := tdb.GetDatabase()
 	email := "notification-claim-" + suffix + "@example.com"
 	var userID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES (?, ?, 'Claim', 'Recipient') RETURNING id
 	`, email, "notification-claim-"+suffix).Scan(&userID); err != nil {
@@ -39,7 +39,7 @@ func newNotificationClaimTestService(t *testing.T, suffix string) (database.Data
 func insertClaimNotification(t *testing.T, db database.Database, userID int, title string) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO notifications (user_id, title, message, type, timestamp, read, authorization_scope)
 		VALUES (?, ?, ?, 'info', CURRENT_TIMESTAMP, false, ?) RETURNING id
 	`, userID, title, title+" body", models.NotificationScopeSystem).Scan(&id); err != nil {

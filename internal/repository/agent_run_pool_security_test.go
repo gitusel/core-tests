@@ -23,7 +23,7 @@ func TestClaimQueuedForRunnerEnforcesCurrentPoolScopeAndState(t *testing.T) {
 	insertWorkspace := func(name, key string) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES (?, ?) RETURNING id`, name, key).Scan(&id); err != nil {
+		if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES (?, ?) RETURNING id`, name, key).Scan(&id); err != nil {
 			t.Fatalf("insert workspace: %v", err)
 		}
 		return id

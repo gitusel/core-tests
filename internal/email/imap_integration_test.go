@@ -237,13 +237,13 @@ func TestArtificialIMAPIngestion(t *testing.T) {
 
 			db := newProcessorTestDB(t)
 			var workspaceID, itemTypeID, channelID int
-			if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Email integration', 'EML') RETURNING id`).Scan(&workspaceID); err != nil {
+			if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Email integration', 'EML') RETURNING id`).Scan(&workspaceID); err != nil {
 				t.Fatalf("insert workspace: %v", err)
 			}
-			if err := db.QueryRow(`INSERT INTO item_types (name) VALUES ('Inbound email') RETURNING id`).Scan(&itemTypeID); err != nil {
+			if err := db.QueryRowWrite(`INSERT INTO item_types (name) VALUES ('Inbound email') RETURNING id`).Scan(&itemTypeID); err != nil {
 				t.Fatalf("insert item type: %v", err)
 			}
-			if err := db.QueryRow(`INSERT INTO channels (name, type, direction) VALUES ('Artificial IMAP', 'email', 'inbound') RETURNING id`).Scan(&channelID); err != nil {
+			if err := db.QueryRowWrite(`INSERT INTO channels (name, type, direction) VALUES ('Artificial IMAP', 'email', 'inbound') RETURNING id`).Scan(&channelID); err != nil {
 				t.Fatalf("insert channel: %v", err)
 			}
 

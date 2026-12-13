@@ -292,7 +292,7 @@ func TestChannelRepository_DiscardPendingEmailReplies(t *testing.T) {
 
 	// A pending row owned by another channel is not the target's to cancel.
 	var otherChannelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status)
 		VALUES ('Other outbox', 'email', 'inbound', 'enabled')
 		RETURNING id
@@ -355,7 +355,7 @@ func TestChannelRepository_DiscardPendingEmailReplies(t *testing.T) {
 func insertPendingReceipt(t *testing.T, db database.Database, env emailReplyTestEnv) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO email_reply_outbox (
 			kind, comment_id, channel_id, item_id, to_email, to_name, subject,
 			html_body, text_body, message_id, in_reply_to, references_json,

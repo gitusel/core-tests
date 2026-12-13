@@ -77,10 +77,10 @@ func TestEmailReplyOutboxRetriesTransientFailure(t *testing.T) {
 	}
 
 	var workspaceID, channelID, itemID, commentID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Test', 'TST') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Test', 'TST') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO channels (name, type, direction) VALUES ('Email', 'email', 'inbound') RETURNING id`).Scan(&channelID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO channels (name, type, direction) VALUES ('Email', 'email', 'inbound') RETURNING id`).Scan(&channelID); err != nil {
 		t.Fatalf("insert channel: %v", err)
 	}
 	itemID64, err := CreateItem(db, ItemCreationParams{WorkspaceID: workspaceID, Title: "Item"})
@@ -88,7 +88,7 @@ func TestEmailReplyOutboxRetriesTransientFailure(t *testing.T) {
 		t.Fatalf("insert item: %v", err)
 	}
 	itemID = int(itemID64)
-	if err := db.QueryRow(`INSERT INTO comments (item_id, content) VALUES (?, 'Reply') RETURNING id`, itemID).Scan(&commentID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO comments (item_id, content) VALUES (?, 'Reply') RETURNING id`, itemID).Scan(&commentID); err != nil {
 		t.Fatalf("insert comment: %v", err)
 	}
 	if _, err := db.ExecWrite(`
@@ -143,10 +143,10 @@ func TestEmailReplyOutboxLeasePreventsCrossInstanceDuplicateSend(t *testing.T) {
 	}
 
 	var workspaceID, channelID, itemID, commentID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Test', 'TST') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Test', 'TST') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO channels (name, type, direction) VALUES ('Email', 'email', 'inbound') RETURNING id`).Scan(&channelID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO channels (name, type, direction) VALUES ('Email', 'email', 'inbound') RETURNING id`).Scan(&channelID); err != nil {
 		t.Fatalf("insert channel: %v", err)
 	}
 	itemID64, err := CreateItem(db, ItemCreationParams{WorkspaceID: workspaceID, Title: "Item"})
@@ -154,7 +154,7 @@ func TestEmailReplyOutboxLeasePreventsCrossInstanceDuplicateSend(t *testing.T) {
 		t.Fatalf("insert item: %v", err)
 	}
 	itemID = int(itemID64)
-	if err := db.QueryRow(`INSERT INTO comments (item_id, content) VALUES (?, 'Reply') RETURNING id`, itemID).Scan(&commentID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO comments (item_id, content) VALUES (?, 'Reply') RETURNING id`, itemID).Scan(&commentID); err != nil {
 		t.Fatalf("insert comment: %v", err)
 	}
 	if _, err := db.ExecWrite(`
@@ -209,10 +209,10 @@ func TestProcessPendingRepliesHonorsCancelledContext(t *testing.T) {
 	}
 
 	var workspaceID, channelID, itemID, commentID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Test', 'TST') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Test', 'TST') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO channels (name, type, direction) VALUES ('Email', 'email', 'inbound') RETURNING id`).Scan(&channelID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO channels (name, type, direction) VALUES ('Email', 'email', 'inbound') RETURNING id`).Scan(&channelID); err != nil {
 		t.Fatalf("insert channel: %v", err)
 	}
 	itemID64, err := CreateItem(db, ItemCreationParams{WorkspaceID: workspaceID, Title: "Item"})
@@ -220,7 +220,7 @@ func TestProcessPendingRepliesHonorsCancelledContext(t *testing.T) {
 		t.Fatalf("insert item: %v", err)
 	}
 	itemID = int(itemID64)
-	if err := db.QueryRow(`INSERT INTO comments (item_id, content) VALUES (?, 'Reply') RETURNING id`, itemID).Scan(&commentID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO comments (item_id, content) VALUES (?, 'Reply') RETURNING id`, itemID).Scan(&commentID); err != nil {
 		t.Fatalf("insert comment: %v", err)
 	}
 	if _, err := db.ExecWrite(`

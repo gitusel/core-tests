@@ -840,7 +840,7 @@ func TestItemCRUDService_ListWithQLSupportsJoinedNameFields(t *testing.T) {
 	}
 
 	var iterationID64 int64
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO iterations (name, description, start_date, end_date, status, is_global, workspace_id)
 		VALUES ('Joined Iteration', 'QL join test iteration', '2026-01-01', '2026-01-14', 'planned', false, ?)
 		RETURNING id
@@ -849,7 +849,7 @@ func TestItemCRUDService_ListWithQLSupportsJoinedNameFields(t *testing.T) {
 	}
 
 	var projectID64 int64
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO time_projects (name, description, created_at, updated_at)
 		VALUES ('Joined Project', 'QL join test project', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id

@@ -58,7 +58,7 @@ func TestSessionGroupDeletePreservesManagedGroupProtection(t *testing.T) {
 	server, _ := StartTestServer(t, GetDBType())
 	CreateBearerToken(t, server)
 	var id int
-	err := server.server.DB().QueryRow(`
+	err := server.server.DB().QueryRowWrite(`
 		INSERT INTO groups (name, description, scim_managed, is_active)
 		VALUES ('Managed group', '', TRUE, TRUE)
 		RETURNING id

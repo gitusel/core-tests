@@ -45,10 +45,10 @@ func TestDispatchSelectsGraphChannelAndIgnoresLegacySMTPFlag(t *testing.T) {
 		if _, err := db.Exec(`UPDATE channels SET is_default = 0`); err != nil {
 			t.Fatalf("clear default: %v", err)
 		}
-		insert("Graph", "graph", 1, `{"graph_tenant_id":"t","graph_client_id":"c","graph_client_secret":"s","graph_from_email":"box@contoso.example"}`)
+		insert("Graph", "outbound", 1, `{"graph_tenant_id":"t","graph_client_id":"c","graph_client_secret":"s","graph_from_email":"box@contoso.example"}`)
 		got := dispatchOnce(t, db)
-		if got != "graph" {
-			t.Fatalf("selected %q, want graph", got)
+		if got != "outbound" {
+			t.Fatalf("selected %q, want outbound", got)
 		}
 	})
 }
@@ -64,8 +64,8 @@ func dispatchOnce(t *testing.T, db *testutils.TestDB) string {
 		}
 		return recordingSender{}, nil
 	})
-	reg.Register("graph", func(cfg *models.ChannelConfig) (Sender, error) {
-		selected = "graph"
+	reg.Register("outbound", func(cfg *models.ChannelConfig) (Sender, error) {
+		selected = "outbound"
 		if cfg.GraphFromEmail == "" {
 			t.Error("graph adapter received empty graph_from_email")
 		}

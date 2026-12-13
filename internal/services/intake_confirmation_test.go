@@ -84,32 +84,32 @@ func newIntakeConfirmationFixture(t *testing.T, withPortal bool) *intakeConfirma
 	db := tdb.GetDatabase()
 
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Confirmation WS', 'CONF') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Confirmation WS', 'CONF') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	var emailChannelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Support inbox', 'email', 'inbound', 'enabled', '{"imap_username":"support@example.test"}')
 		RETURNING id`).Scan(&emailChannelID); err != nil {
 		t.Fatalf("insert email channel: %v", err)
 	}
 	var portalChannelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Acme portal', 'portal', 'inbound', 'enabled', '{"portal_slug":"acme"}')
 		RETURNING id`).Scan(&portalChannelID); err != nil {
 		t.Fatalf("insert portal channel: %v", err)
 	}
 	var customerID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO portal_customers (name, email, created_via)
 		VALUES ('Pat Customer', 'pat@example.test', 'email-intake')
 		RETURNING id`).Scan(&customerID); err != nil {
 		t.Fatalf("insert portal customer: %v", err)
 	}
 	var userID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES ('agent@example.test', 'agent', 'Ann', 'Agent')
 		RETURNING id`).Scan(&userID); err != nil {
@@ -121,7 +121,7 @@ func newIntakeConfirmationFixture(t *testing.T, withPortal bool) *intakeConfirma
 		portalChannel = &portalChannelID
 	}
 	var intakeID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO intakes (mailbox_id, folder, workspace_id, portal_channel_id, send_confirmation, status)
 		VALUES (?, 'INBOX', ?, ?, true, 'enabled')
 		RETURNING id`, emailChannelID, workspaceID, portalChannel).Scan(&intakeID); err != nil {
@@ -129,7 +129,7 @@ func newIntakeConfirmationFixture(t *testing.T, withPortal bool) *intakeConfirma
 	}
 
 	var itemID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, channel_id, creator_portal_customer_id, intake_id, frac_index)
 		VALUES (?, 7, 'Broken login', 'cannot sign in', ?, ?, ?, ?)
 		RETURNING id`,
@@ -329,7 +329,7 @@ func TestHandleCommentCreatedIncludesPortalRequestLink(t *testing.T) {
 	f := newIntakeConfirmationFixture(t, true)
 
 	var commentID int
-	if err := f.db.QueryRow(`
+	if err := f.db.QueryRowWrite(`
 		INSERT INTO comments (item_id, author_id, content, created_at, updated_at)
 		VALUES (?, ?, 'On it.', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id`, f.itemID, f.userID).Scan(&commentID); err != nil {

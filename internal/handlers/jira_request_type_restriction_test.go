@@ -53,7 +53,7 @@ func requestTypeFixture(t *testing.T) (database.Database, *JiraImportHandler, in
 	h := NewJiraImportHandler(db, "jira-jsm-restriction-test-secret", "", blobstore.Disabled())
 
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active) VALUES ('Help Desk', 'HELP', true) RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("create workspace: %v", err)
@@ -226,7 +226,7 @@ func TestImportedRestrictedJiraRequestTypeDeniedToUnrelatedPortalUser(t *testing
 	}
 
 	var unrelatedUserID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active)
 		VALUES ('unrelated@example.test', 'jira-unrelated', 'Unrelated', 'User', true) RETURNING id
 	`).Scan(&unrelatedUserID); err != nil {

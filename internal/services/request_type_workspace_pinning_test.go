@@ -20,10 +20,10 @@ func TestValidateRequestTypeRoutesRejectsRemovingPinnedWorkspace(t *testing.T) {
 	db := tdb.GetDatabase()
 
 	var wsA, wsB int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Route A', 'ROUTEA') RETURNING id`).Scan(&wsA); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Route A', 'ROUTEA') RETURNING id`).Scan(&wsA); err != nil {
 		t.Fatalf("insert workspace A: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Route B', 'ROUTEB') RETURNING id`).Scan(&wsB); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Route B', 'ROUTEB') RETURNING id`).Scan(&wsB); err != nil {
 		t.Fatalf("insert workspace B: %v", err)
 	}
 
@@ -34,7 +34,7 @@ func TestValidateRequestTypeRoutesRejectsRemovingPinnedWorkspace(t *testing.T) {
 
 	config := fmt.Sprintf(`{"portal_slug":"route-portal","portal_workspace_ids":[%d,%d]}`, wsA, wsB)
 	var channelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Route Portal', 'portal', 'inbound', 'enabled', ?) RETURNING id
 	`, config).Scan(&channelID); err != nil {

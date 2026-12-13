@@ -12,7 +12,7 @@ func TestV1IterationUpdateDistinguishesOmittedEmptyAndNull(t *testing.T) {
 	workspaceID, _ := CreateTestWorkspace(t, ts, "Iteration patch", "IPT")
 
 	var typeID int
-	if err := ts.DB().QueryRow(
+	if err := ts.DB().QueryRowWrite(
 		"INSERT INTO iteration_types (name, color) VALUES (?, ?) RETURNING id",
 		"API patch type", "#123456",
 	).Scan(&typeID); err != nil {

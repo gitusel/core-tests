@@ -32,7 +32,7 @@ func newLinkedProjectionFixture(t *testing.T) linkedProjectionFixture {
 	createUser := func(email string) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`INSERT INTO users (email, username, first_name, last_name) VALUES (?, ?, 'Test', 'User') RETURNING id`,
+		if err := db.QueryRowWrite(`INSERT INTO users (email, username, first_name, last_name) VALUES (?, ?, 'Test', 'User') RETURNING id`,
 			email, strings.Split(email, "@")[0]).Scan(&id); err != nil {
 			t.Fatalf("create user %s: %v", email, err)
 		}
@@ -41,7 +41,7 @@ func newLinkedProjectionFixture(t *testing.T) linkedProjectionFixture {
 	createWorkspace := func(name, key string) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`INSERT INTO workspaces (name, key, active) VALUES (?, ?, TRUE) RETURNING id`, name, key).Scan(&id); err != nil {
+		if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key, active) VALUES (?, ?, TRUE) RETURNING id`, name, key).Scan(&id); err != nil {
 			t.Fatalf("create workspace %s: %v", key, err)
 		}
 		return id
@@ -49,7 +49,7 @@ func newLinkedProjectionFixture(t *testing.T) linkedProjectionFixture {
 	createItem := func(workspaceID int, title string) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO items (workspace_id, workspace_item_number, title, frac_index)
 			VALUES (?, ?, ?, ?) RETURNING id
 		`, workspaceID, 1, title, fmt.Sprintf("a%d", workspaceID)).Scan(&id); err != nil {
@@ -85,7 +85,7 @@ func newLinkedProjectionFixture(t *testing.T) linkedProjectionFixture {
 	// A custom field on the item in workspace A, keyed by field ID the way the
 	// application stores it.
 	var fieldID int
-	if err := db.QueryRow(`INSERT INTO custom_field_definitions (name, field_type) VALUES ('Application', 'text') RETURNING id`).Scan(&fieldID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO custom_field_definitions (name, field_type) VALUES ('Application', 'text') RETURNING id`).Scan(&fieldID); err != nil {
 		t.Fatalf("create custom field: %v", err)
 	}
 	if _, err := db.ExecWrite(`UPDATE items SET custom_field_values = ? WHERE id = ?`,
@@ -176,7 +176,7 @@ func TestProjectLinkedItems(t *testing.T) {
 		t.Cleanup(func() { _ = tdb.Close() })
 		db := tdb.GetDatabase()
 		var workspaceID int
-		if err := db.QueryRow(`INSERT INTO workspaces (name, key, active) VALUES ('Projection Many', 'PRM', TRUE) RETURNING id`).Scan(&workspaceID); err != nil {
+		if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key, active) VALUES ('Projection Many', 'PRM', TRUE) RETURNING id`).Scan(&workspaceID); err != nil {
 			t.Fatalf("create workspace: %v", err)
 		}
 
@@ -187,7 +187,7 @@ func TestProjectLinkedItems(t *testing.T) {
 		const assetID = 9100
 		for i := 0; i < MaxProjectedLinksPerAsset+3; i++ {
 			var itemID int
-			if err := db.QueryRow(`
+			if err := db.QueryRowWrite(`
 				INSERT INTO items (workspace_id, workspace_item_number, title, frac_index)
 				VALUES (?, ?, ?, ?) RETURNING id
 			`, workspaceID, i+1, fmt.Sprintf("Many %d", i), fmt.Sprintf("m%d", i)).Scan(&itemID); err != nil {

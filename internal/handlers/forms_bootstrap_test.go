@@ -89,17 +89,17 @@ func TestPublicFormDetailRejectsFormFromAnotherChannel(t *testing.T) {
 	}
 
 	var workspaceID, itemTypeID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Scoped forms', 'SF') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Scoped forms', 'SF') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO item_types (name) VALUES ('Scoped form request') RETURNING id`).Scan(&itemTypeID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO item_types (name) VALUES ('Scoped form request') RETURNING id`).Scan(&itemTypeID); err != nil {
 		t.Fatalf("insert item type: %v", err)
 	}
 	insertChannel := func(name, slug string) int {
 		t.Helper()
 		config := fmt.Sprintf(`{"form_slug":%q,"form_workspace_ids":[%d]}`, slug, workspaceID)
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO channels (name, type, direction, status, config, public_slug)
 			VALUES (?, 'form', 'inbound', 'enabled', ?, ?) RETURNING id
 		`, name, config, slug).Scan(&id); err != nil {
@@ -110,7 +110,7 @@ func TestPublicFormDetailRejectsFormFromAnotherChannel(t *testing.T) {
 	allowedChannelID := insertChannel("Allowed", "allowed")
 	otherChannelID := insertChannel("Other", "other")
 	var otherFormID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO request_types (channel_id, name, item_type_id, workspace_id, is_active)
 		VALUES (?, 'Other form', ?, ?, true) RETURNING id
 	`, otherChannelID, itemTypeID, workspaceID).Scan(&otherFormID); err != nil {

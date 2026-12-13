@@ -111,7 +111,7 @@ func TestReGoalAfterDeadlineRecordsOriginalBreach(t *testing.T) {
 	fixture.engine.SetSideEffectEmitter(effects)
 
 	var lowPriority int
-	if err := fixture.db.QueryRow(`INSERT INTO priorities (name) VALUES ('SLA Low') RETURNING id`).Scan(&lowPriority); err != nil {
+	if err := fixture.db.QueryRowWrite(`INSERT INTO priorities (name) VALUES ('SLA Low') RETURNING id`).Scan(&lowPriority); err != nil {
 		t.Fatalf("insert low priority: %v", err)
 	}
 

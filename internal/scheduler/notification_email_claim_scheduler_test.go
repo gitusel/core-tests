@@ -69,7 +69,7 @@ func newClaimSchedulerFixture(t *testing.T, suffix string) (database.Database, *
 	db := tdb.GetDatabase()
 	email := "claim-scheduler-" + suffix + "@example.com"
 	var userID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES (?, ?, 'Claim', 'Scheduler') RETURNING id
 	`, email, "claim-scheduler-"+suffix).Scan(&userID); err != nil {
@@ -192,14 +192,14 @@ func TestNotificationSchedulerCapsBatchesAndKeepsRecipientsIndependent(t *testin
 	}
 	secondEmail := "claim-scheduler-caps-second@example.com"
 	var secondUserID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES (?, 'claim-scheduler-caps-second', 'Second', 'Recipient') RETURNING id
 	`, secondEmail).Scan(&secondUserID); err != nil {
 		t.Fatalf("insert second recipient: %v", err)
 	}
 	var secondNotificationID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO notifications (user_id, title, message, type, timestamp, read, authorization_scope)
 		VALUES (?, 'independent', 'body', 'info', CURRENT_TIMESTAMP, false, ?) RETURNING id
 	`, secondUserID, models.NotificationScopeSystem).Scan(&secondNotificationID); err != nil {
@@ -240,7 +240,7 @@ func TestNotificationSchedulerCapsBatchesAndKeepsRecipientsIndependent(t *testin
 func TestNotificationSchedulerExcludesUnauthorizedContent(t *testing.T) {
 	db, service, email, userID := newClaimSchedulerFixture(t, "authorization")
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Denied notification', 'DEN-NOTIFY') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Denied notification', 'DEN-NOTIFY') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert denied workspace: %v", err)
 	}
 	if _, err := db.Exec(`
@@ -274,7 +274,7 @@ func TestNotificationSchedulerExcludesUnauthorizedContent(t *testing.T) {
 func insertSystemNotificationRecipient(t *testing.T, db database.Database, email string) {
 	t.Helper()
 	var userID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES (?, ?, 'Slot', 'Recipient') RETURNING id
 	`, email, email).Scan(&userID); err != nil {
@@ -467,7 +467,7 @@ func TestNotificationSchedulerTickBudgetBoundsSlowSMTP(t *testing.T) {
 func TestNotificationSchedulerClaimsOneBatchAtATime(t *testing.T) {
 	db, service, _, firstUserID := newClaimSchedulerFixture(t, "one-at-a-time")
 	var secondUserID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES ('claim-scheduler-one-at-a-time-second@example.com', 'claim-second', 'Second', 'Recipient')
 		RETURNING id

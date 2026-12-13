@@ -441,7 +441,7 @@ func TestRecurrenceSchedulerGeneratesValidPersonalTask(t *testing.T) {
 	data := tdb.SeedTestData(t)
 
 	var personalWorkspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active, is_personal, owner_id)
 		VALUES ('Personal tasks', 'PERSONAL-TASKS', true, true, ?)
 		RETURNING id

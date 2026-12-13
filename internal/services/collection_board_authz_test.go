@@ -88,7 +88,7 @@ func TestCollectionBoardWriteRequiresOwnershipAndAccess(t *testing.T) {
 	}
 
 	var otherUserID int
-	if err := db.QueryRow(`INSERT INTO users (email, username, first_name, last_name, is_active) VALUES ('other@example.test', 'other', 'Other', 'User', true) RETURNING id`).Scan(&otherUserID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO users (email, username, first_name, last_name, is_active) VALUES ('other@example.test', 'other', 'Other', 'User', true) RETURNING id`).Scan(&otherUserID); err != nil {
 		t.Fatalf("insert other user: %v", err)
 	}
 	if _, err := db.Exec(`

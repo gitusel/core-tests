@@ -64,7 +64,7 @@ func TestDiagnosticsSCMConnectionsReturnsOperationalHealth(t *testing.T) {
 func createDiagnosticsSCMConnection(t *testing.T, db database.Database, workspaceID int) int {
 	t.Helper()
 	var providerID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO scm_providers (slug, name, provider_type, auth_method, base_url, enabled)
 		VALUES ('diagnostics-github', 'Diagnostics GitHub', 'github', 'github_app', 'https://github.example.test/api/v3', true)
 		RETURNING id
@@ -72,7 +72,7 @@ func createDiagnosticsSCMConnection(t *testing.T, db database.Database, workspac
 		t.Fatalf("create SCM provider: %v", err)
 	}
 	var connectionID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspace_scm_connections (workspace_id, scm_provider_id, enabled)
 		VALUES (?, ?, true)
 		RETURNING id

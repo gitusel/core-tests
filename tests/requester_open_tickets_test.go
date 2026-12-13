@@ -22,7 +22,7 @@ func TestRequesterOpenTicketsEndpoint(t *testing.T) {
 
 	// Intake-shaped requester with tickets across two workspaces.
 	var customerID int
-	if err := server.DB().QueryRow(`
+	if err := server.DB().QueryRowWrite(`
 		INSERT INTO portal_customers (name, email, created_via)
 		VALUES ('Dup Customer', 'dup-customer@example.test', 'email-intake')
 		RETURNING id
@@ -33,7 +33,7 @@ func TestRequesterOpenTicketsEndpoint(t *testing.T) {
 	insertTicket := func(workspaceID, number int, title string) int {
 		t.Helper()
 		var id int
-		if err := server.DB().QueryRow(`
+		if err := server.DB().QueryRowWrite(`
 			INSERT INTO items (workspace_id, workspace_item_number, title, description, creator_portal_customer_id, frac_index)
 			VALUES (?, ?, ?, 'sent by email', ?, ?) RETURNING id
 		`, workspaceID, number, title, customerID, testutils.NextTestFracIndex()).Scan(&id); err != nil {
@@ -120,7 +120,7 @@ func TestRequesterOpenTicketsEndpoint(t *testing.T) {
 
 	// An item without a requester (internal creator) returns an empty list.
 	var noRequesterItem int
-	if err := server.DB().QueryRow(`
+	if err := server.DB().QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, creator_id, frac_index)
 		VALUES (?, 105, 'Internal item', 'd', 1, ?) RETURNING id
 	`, wsA, testutils.NextTestFracIndex()).Scan(&noRequesterItem); err != nil {

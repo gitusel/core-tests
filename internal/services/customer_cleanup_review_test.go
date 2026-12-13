@@ -82,7 +82,7 @@ func TestCleanupReachesPastSkippedPage(t *testing.T) {
 	insertCustomer := func(email string) int64 {
 		t.Helper()
 		var id int64
-		if err := db.QueryRowContext(ctx,
+		if err := db.QueryRowWriteContext(ctx,
 			`INSERT INTO portal_customers (name, email, created_via, created_at) VALUES (?, ?, ?, ?) RETURNING id`,
 			"Intake "+email, email, models.CustomerCreatedViaEmailIntake, old,
 		).Scan(&id); err != nil {

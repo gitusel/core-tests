@@ -29,7 +29,7 @@ func TestRelatedWorkItemUpdateRequiresViewPermission(t *testing.T) {
 	data := tdb.SeedTestData(t)
 
 	var personalWorkspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active, is_personal, owner_id)
 		VALUES ('Personal', 'PERSONAL-AUTHZ', true, true, ?)
 		RETURNING id
@@ -38,7 +38,7 @@ func TestRelatedWorkItemUpdateRequiresViewPermission(t *testing.T) {
 	}
 
 	var privateWorkspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active)
 		VALUES ('Private', 'PRIVATE-AUTHZ', true)
 		RETURNING id

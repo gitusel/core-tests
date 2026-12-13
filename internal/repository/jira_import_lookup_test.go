@@ -31,7 +31,7 @@ func TestJiraImportLookupRepositoriesOwnEntityQueries(t *testing.T) {
 
 	itemTypes := NewItemTypeRepository(tdb.Database)
 	var itemTypeID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO item_types (name, description, icon, color)
 		VALUES ('Jira lookup item type', '', 'Circle', '#000000') RETURNING id
 	`).Scan(&itemTypeID); err != nil {

@@ -61,7 +61,7 @@ func TestWithItemCreateTransactionRetriesUniqueCollisions(t *testing.T) {
 				}
 
 				var id int
-				if err := tx.QueryRow(`
+				if err := tx.QueryRowWrite(`
 					INSERT INTO items (workspace_id, workspace_item_number, title, frac_index)
 					VALUES (?, ?, 'Retried item', ?)
 					RETURNING id

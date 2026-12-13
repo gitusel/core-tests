@@ -67,7 +67,7 @@ func TestPublicFormUsesPinnedWorkspaceInMultiWorkspaceChannel(t *testing.T) {
 		t.Fatalf("read original workspace: %v", err)
 	}
 	var pinnedWorkspaceID int
-	if err := fixture.db.QueryRow(`
+	if err := fixture.db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key)
 		VALUES ('Pinned public form target', 'PFP') RETURNING id
 	`).Scan(&pinnedWorkspaceID); err != nil {

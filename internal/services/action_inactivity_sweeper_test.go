@@ -31,7 +31,7 @@ func newInactivityFixture(t *testing.T) *inactivityFixture {
 	db := tdb.GetDatabase()
 
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Inactive WS', 'INACT') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Inactive WS', 'INACT') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 
@@ -45,13 +45,13 @@ func newInactivityFixture(t *testing.T) *inactivityFixture {
 func (f *inactivityFixture) mustInsertStatus(t *testing.T, name string, completed bool) int {
 	t.Helper()
 	var categoryID int
-	if err := f.db.QueryRow(`INSERT INTO status_categories (name, color, is_completed) VALUES (?, '#123456', ?) RETURNING id`, name+" category", completed).Scan(&categoryID); err != nil {
+	if err := f.db.QueryRowWrite(`INSERT INTO status_categories (name, color, is_completed) VALUES (?, '#123456', ?) RETURNING id`, name+" category", completed).Scan(&categoryID); err != nil {
 		t.Fatalf("insert status category %s: %v", name, err)
 	}
 	f.statusSeq++
 	statusName := name + "-" + strconv.Itoa(f.statusSeq) // status names are globally unique
 	var id int
-	if err := f.db.QueryRow(`INSERT INTO statuses (name, category_id) VALUES (?, ?) RETURNING id`, statusName, categoryID).Scan(&id); err != nil {
+	if err := f.db.QueryRowWrite(`INSERT INTO statuses (name, category_id) VALUES (?, ?) RETURNING id`, statusName, categoryID).Scan(&id); err != nil {
 		t.Fatalf("insert status %s: %v", statusName, err)
 	}
 	return id
@@ -64,10 +64,10 @@ func (f *inactivityFixture) insertItem(t *testing.T, title string, statusID, ite
 	var id int
 	var err error
 	if itemTypeID > 0 {
-		err = f.db.QueryRow(`INSERT INTO items (workspace_id, workspace_item_number, title, description, status_id, item_type_id, frac_index, updated_at) VALUES (?, ?, ?, 'x', ?, ?, ?, ?) RETURNING id`,
+		err = f.db.QueryRowWrite(`INSERT INTO items (workspace_id, workspace_item_number, title, description, status_id, item_type_id, frac_index, updated_at) VALUES (?, ?, ?, 'x', ?, ?, ?, ?) RETURNING id`,
 			f.workspaceID, f.itemNumber, title, statusID, itemTypeID, testutils.NextTestFracIndex(), updatedAt).Scan(&id)
 	} else {
-		err = f.db.QueryRow(`INSERT INTO items (workspace_id, workspace_item_number, title, description, status_id, frac_index, updated_at) VALUES (?, ?, ?, 'x', ?, ?, ?) RETURNING id`,
+		err = f.db.QueryRowWrite(`INSERT INTO items (workspace_id, workspace_item_number, title, description, status_id, frac_index, updated_at) VALUES (?, ?, ?, 'x', ?, ?, ?) RETURNING id`,
 			f.workspaceID, f.itemNumber, title, statusID, testutils.NextTestFracIndex(), updatedAt).Scan(&id)
 	}
 	if err != nil {
@@ -92,7 +92,7 @@ func (f *inactivityFixture) insertInactiveAction(t *testing.T, hours int) *model
 	}
 	var id int
 	createdAt := time.Now().UTC()
-	if err := f.db.QueryRow(`INSERT INTO actions (workspace_id, name, is_enabled, trigger_type, trigger_config, created_at, updated_at) VALUES (?, 'stale sweep', true, 'item_inactive', ?, ?, ?) RETURNING id`,
+	if err := f.db.QueryRowWrite(`INSERT INTO actions (workspace_id, name, is_enabled, trigger_type, trigger_config, created_at, updated_at) VALUES (?, 'stale sweep', true, 'item_inactive', ?, ?, ?) RETURNING id`,
 		f.workspaceID, string(config), createdAt, createdAt).Scan(&id); err != nil {
 		t.Fatalf("insert action: %v", err)
 	}

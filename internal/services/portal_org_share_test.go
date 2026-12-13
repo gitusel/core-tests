@@ -25,7 +25,7 @@ func TestPortalOrganisationSharedRequestVisibility(t *testing.T) {
 	ctx := context.Background()
 
 	var portalChannelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Portal', 'portal', 'inbound', 'enabled', ?)
 		RETURNING id
@@ -143,7 +143,7 @@ func TestPortalOrganisationSharedRequestVisibility(t *testing.T) {
 func insertPortalOrg(t *testing.T, db database.Database, name string) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(`INSERT INTO customer_organisations (name) VALUES (?) RETURNING id`, name).Scan(&id); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO customer_organisations (name) VALUES (?) RETURNING id`, name).Scan(&id); err != nil {
 		t.Fatalf("insert customer organisation %s: %v", name, err)
 	}
 	return id
@@ -152,7 +152,7 @@ func insertPortalOrg(t *testing.T, db database.Database, name string) int {
 func insertPortalCustomer(t *testing.T, db database.Database, name, email string, orgID *int) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO portal_customers (name, email, customer_organisation_id) VALUES (?, ?, ?) RETURNING id
 	`, name, email, orgID).Scan(&id); err != nil {
 		t.Fatalf("insert portal customer %s: %v", name, err)
@@ -163,7 +163,7 @@ func insertPortalCustomer(t *testing.T, db database.Database, name, email string
 func insertPortalOrgTicket(t *testing.T, db database.Database, channelID, workspaceID, number, creatorCustomerID int, title string, shared bool) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, channel_id, creator_portal_customer_id, portal_org_shared, frac_index)
 		VALUES (?, ?, ?, 'd', ?, ?, ?, ?) RETURNING id
 	`, workspaceID, number, title, channelID, creatorCustomerID, shared, testutils.NextTestFracIndex()).Scan(&id); err != nil {
@@ -175,7 +175,7 @@ func insertPortalOrgTicket(t *testing.T, db database.Database, channelID, worksp
 func insertContactRole(t *testing.T, db database.Database, name string) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(`INSERT INTO contact_roles (name) VALUES (?) RETURNING id`, name).Scan(&id); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO contact_roles (name) VALUES (?) RETURNING id`, name).Scan(&id); err != nil {
 		t.Fatalf("insert contact role %s: %v", name, err)
 	}
 	return id

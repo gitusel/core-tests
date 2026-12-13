@@ -30,11 +30,11 @@ func newSLAFixture(t *testing.T) *slaFixture {
 	db := tdb.GetDatabase()
 
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('SLA workspace', 'SLAT') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('SLA workspace', 'SLAT') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	var itemID int
-	if err := db.QueryRow(`INSERT INTO items (workspace_id, workspace_item_number, title, description, frac_index) VALUES (?, 1, 'Item', '', ?) RETURNING id`, workspaceID, testutils.NextTestFracIndex()).Scan(&itemID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO items (workspace_id, workspace_item_number, title, description, frac_index) VALUES (?, 1, 'Item', '', ?) RETURNING id`, workspaceID, testutils.NextTestFracIndex()).Scan(&itemID); err != nil {
 		t.Fatalf("insert item: %v", err)
 	}
 
@@ -234,7 +234,7 @@ func TestTeamBindingDeleteRefusesWhenTeamCalendarTargeted(t *testing.T) {
 	ctx := context.Background()
 
 	var teamID int
-	if err := fixture.db.QueryRow(`INSERT INTO teams (name) VALUES ('Service desk') RETURNING id`).Scan(&teamID); err != nil {
+	if err := fixture.db.QueryRowWrite(`INSERT INTO teams (name) VALUES ('Service desk') RETURNING id`).Scan(&teamID); err != nil {
 		t.Fatalf("insert team: %v", err)
 	}
 	teamCalendarID, err := fixture.repo.CreateCalendar(ctx, &models.WorkingCalendar{
@@ -270,7 +270,7 @@ func TestTeamWorkspaceBindingDeleteRemovesUnreferencedBinding(t *testing.T) {
 	fixture := newSLAFixture(t)
 	ctx := context.Background()
 	var teamID int
-	if err := fixture.db.QueryRow(`INSERT INTO teams (name) VALUES ('Unused') RETURNING id`).Scan(&teamID); err != nil {
+	if err := fixture.db.QueryRowWrite(`INSERT INTO teams (name) VALUES ('Unused') RETURNING id`).Scan(&teamID); err != nil {
 		t.Fatalf("insert team: %v", err)
 	}
 	bindingID, err := fixture.repo.CreateTeamWorkspaceBinding(ctx, &models.TeamWorkspaceBinding{TeamID: teamID, WorkspaceID: fixture.workspaceID})
@@ -335,11 +335,11 @@ func TestListRecalculationJobsScopesToWorkspace(t *testing.T) {
 	now := time.Now().UTC()
 
 	var otherWorkspaceID int
-	if err := fixture.db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Other workspace', 'SLAO') RETURNING id`).Scan(&otherWorkspaceID); err != nil {
+	if err := fixture.db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Other workspace', 'SLAO') RETURNING id`).Scan(&otherWorkspaceID); err != nil {
 		t.Fatalf("insert other workspace: %v", err)
 	}
 	var otherItemID int
-	if err := fixture.db.QueryRow(`INSERT INTO items (workspace_id, workspace_item_number, title, description, frac_index) VALUES (?, 1, 'Other item', '', ?) RETURNING id`, otherWorkspaceID, testutils.NextTestFracIndex()).Scan(&otherItemID); err != nil {
+	if err := fixture.db.QueryRowWrite(`INSERT INTO items (workspace_id, workspace_item_number, title, description, frac_index) VALUES (?, 1, 'Other item', '', ?) RETURNING id`, otherWorkspaceID, testutils.NextTestFracIndex()).Scan(&otherItemID); err != nil {
 		t.Fatalf("insert other item: %v", err)
 	}
 
@@ -621,7 +621,7 @@ func TestTeamReferencedCalendarsCountsBoundTargets(t *testing.T) {
 	ctx := context.Background()
 
 	var teamID int
-	if err := fixture.db.QueryRow(`INSERT INTO teams (name) VALUES ('Service desk') RETURNING id`).Scan(&teamID); err != nil {
+	if err := fixture.db.QueryRowWrite(`INSERT INTO teams (name) VALUES ('Service desk') RETURNING id`).Scan(&teamID); err != nil {
 		t.Fatalf("insert team: %v", err)
 	}
 	teamCalendarID, err := fixture.repo.CreateCalendar(ctx, &models.WorkingCalendar{

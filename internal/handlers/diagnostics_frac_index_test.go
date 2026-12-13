@@ -123,7 +123,7 @@ func TestDiagnosticsGlobalRankMigrationControlRefusesSplitReset(t *testing.T) {
 	defer tdb.Close()
 	// Corruption fixture: the API cannot create a failed split migration.
 	var workspaceID int
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active, is_personal, created_at, updated_at)
 		VALUES ('Split reset', 'SPLIT', 'Test', ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id`, true, false).Scan(&workspaceID); err != nil {
@@ -234,7 +234,7 @@ func TestDiagnosticsFracIndexReportsFailedMigrationReason(t *testing.T) {
 	// Corruption fixture: the production API cannot create a split failed
 	// migration, which is the state diagnostics must expose here.
 	var workspaceID int
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active, is_personal, created_at, updated_at)
 		VALUES ('Diagnostics', 'DIAG', 'Test', ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id`, true, false).Scan(&workspaceID); err != nil {

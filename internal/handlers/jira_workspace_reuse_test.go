@@ -17,7 +17,7 @@ func TestValidateJiraWorkspaceMappingsAllowsExistingWorkspace(t *testing.T) {
 	defer func() { _ = tdb.Close() }()
 
 	var workspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key) VALUES ('Existing target', 'EXST') RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
@@ -48,7 +48,7 @@ func TestEnsureWorkspaceReusesExistingWorkspaceWithoutClaimingOwnership(t *testi
 	insertJiraImportJob(t, tdb.Database, "job-reuse", "connection-reuse", "running", []string{"APP"})
 
 	var workspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key) VALUES ('Existing target', 'EXST') RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
@@ -120,7 +120,7 @@ func TestValidateJiraWorkspaceMappingsRejectsDuplicateWorkspaceTarget(t *testing
 	defer func() { _ = tdb.Close() }()
 
 	var workspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key) VALUES ('Shared target', 'SHRD') RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
@@ -225,13 +225,13 @@ func TestValidateJiraEntityMappingsAcceptsExistingTargets(t *testing.T) {
 	defer func() { _ = tdb.Close() }()
 
 	var statusID, itemTypeID, customFieldID int
-	if err := tdb.QueryRow(`INSERT INTO statuses (name, category_id) VALUES ('Mapped status', 1) RETURNING id`).Scan(&statusID); err != nil {
+	if err := tdb.QueryRowWrite(`INSERT INTO statuses (name, category_id) VALUES ('Mapped status', 1) RETURNING id`).Scan(&statusID); err != nil {
 		t.Fatalf("create status: %v", err)
 	}
-	if err := tdb.QueryRow(`INSERT INTO item_types (name) VALUES ('Mapped item type') RETURNING id`).Scan(&itemTypeID); err != nil {
+	if err := tdb.QueryRowWrite(`INSERT INTO item_types (name) VALUES ('Mapped item type') RETURNING id`).Scan(&itemTypeID); err != nil {
 		t.Fatalf("create item type: %v", err)
 	}
-	if err := tdb.QueryRow(`INSERT INTO custom_field_definitions (name, field_type) VALUES ('Mapped field', 'text') RETURNING id`).Scan(&customFieldID); err != nil {
+	if err := tdb.QueryRowWrite(`INSERT INTO custom_field_definitions (name, field_type) VALUES ('Mapped field', 'text') RETURNING id`).Scan(&customFieldID); err != nil {
 		t.Fatalf("create custom field: %v", err)
 	}
 
@@ -253,7 +253,7 @@ func TestValidateJiraEntityMappingsRejectsIncompatibleCustomField(t *testing.T) 
 	defer func() { _ = tdb.Close() }()
 
 	var textFieldID int
-	if err := tdb.QueryRow(`INSERT INTO custom_field_definitions (name, field_type) VALUES ('Mapped text', 'text') RETURNING id`).Scan(&textFieldID); err != nil {
+	if err := tdb.QueryRowWrite(`INSERT INTO custom_field_definitions (name, field_type) VALUES ('Mapped text', 'text') RETURNING id`).Scan(&textFieldID); err != nil {
 		t.Fatalf("create custom field: %v", err)
 	}
 

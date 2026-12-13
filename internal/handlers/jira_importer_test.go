@@ -637,14 +637,14 @@ func TestBindJiraImportFieldsCreatesWorkspaceScopedScreens(t *testing.T) {
 	insertJiraImportJob(t, db, "jira-asset-screen-test", "conn-jira-asset-screen-test", "running", []string{"SP"})
 
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, active)
 		VALUES ('Imported Service Project', 'SP', '', true) RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	var configSetID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO configuration_sets (name, description)
 		VALUES ('SP Configuration', '') RETURNING id
 	`).Scan(&configSetID); err != nil {
@@ -657,14 +657,14 @@ func TestBindJiraImportFieldsCreatesWorkspaceScopedScreens(t *testing.T) {
 		t.Fatalf("assign configuration set: %v", err)
 	}
 	var assetFieldID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type, options)
 		VALUES ('Affected hardware', 'asset', '{"asset_set_id":77,"multi":true}') RETURNING id
 	`).Scan(&assetFieldID); err != nil {
 		t.Fatalf("insert asset field: %v", err)
 	}
 	var jiraKeyFieldID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type, options)
 		VALUES ('Jira Key', 'text', '') RETURNING id
 	`).Scan(&jiraKeyFieldID); err != nil {
@@ -810,7 +810,7 @@ func TestDeleteImportedDataRemovesAttachmentFiles(t *testing.T) {
 	insertJiraImportConnection(t, db, "conn-1")
 	insertJiraImportJob(t, db, "job-attachments", "conn-1", "completed", []string{"ASFJ"})
 	var attachmentID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO attachments (item_id, entity_type, filename, original_filename, file_path, mime_type, file_size)
 		VALUES (1, 'item', 'jira-attachment.txt', 'jira-attachment.txt', ?, 'text/plain', 15) RETURNING id
 	`, filePath).Scan(&attachmentID); err != nil {
@@ -931,7 +931,7 @@ func TestEnsureJiraBoardConfigurationCreatesRowsAndMapping(t *testing.T) {
 	insertJiraImportJob(t, db, "job-board", "conn-1", "running", []string{"ASFJ"})
 
 	var collectionID int
-	if err := db.QueryRow(`INSERT INTO collections (name, ql_query) VALUES ('Jira Board: Team', 'workspace_id = 1') RETURNING id`).Scan(&collectionID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO collections (name, ql_query) VALUES ('Jira Board: Team', 'workspace_id = 1') RETURNING id`).Scan(&collectionID); err != nil {
 		t.Fatalf("insert collection: %v", err)
 	}
 

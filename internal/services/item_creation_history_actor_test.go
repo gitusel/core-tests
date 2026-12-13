@@ -20,7 +20,7 @@ func TestCreateItem_RecordsPortalCustomerCreationHistory(t *testing.T) {
 	data := tdb.SeedTestData(t)
 
 	var customerID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO portal_customers (name, email) VALUES ('Portal Requester', ?) RETURNING id
 	`, "portal-"+strings.ReplaceAll(t.Name(), "/", "_")+"@example.com").Scan(&customerID); err != nil {
 		t.Fatalf("insert portal customer: %v", err)
@@ -121,7 +121,7 @@ func TestCreateItem_ActingUserWinsOverPortalCustomer(t *testing.T) {
 	data := tdb.SeedTestData(t)
 
 	var customerID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO portal_customers (name, email) VALUES ('Split Requester', ?) RETURNING id
 	`, "split-"+strings.ReplaceAll(t.Name(), "/", "_")+"@example.com").Scan(&customerID); err != nil {
 		t.Fatalf("insert portal customer: %v", err)

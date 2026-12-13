@@ -35,10 +35,10 @@ func newPortalVisibilitySubmitFixture(t *testing.T) *portalVisibilitySubmitFixtu
 	}
 
 	var workspaceID, itemTypeID, allowedUserID, disallowedUserID, allowedGroupID, disallowedGroupID, channelID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Portal visibility submit', 'PVISUB') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Portal visibility submit', 'PVISUB') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO item_types (name) VALUES ('Portal visibility submit request') RETURNING id`).Scan(&itemTypeID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO item_types (name) VALUES ('Portal visibility submit request') RETURNING id`).Scan(&itemTypeID); err != nil {
 		t.Fatalf("insert item type: %v", err)
 	}
 	for _, u := range []struct {
@@ -49,7 +49,7 @@ func newPortalVisibilitySubmitFixture(t *testing.T) *portalVisibilitySubmitFixtu
 		{"allowed@example.test", "portal-allowed", &allowedUserID},
 		{"disallowed@example.test", "portal-disallowed", &disallowedUserID},
 	} {
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO users (email, username, first_name, last_name, is_active)
 			VALUES (?, ?, 'Portal', 'Submitter', true) RETURNING id
 		`, u.email, u.username).Scan(u.dst); err != nil {
@@ -63,7 +63,7 @@ func newPortalVisibilitySubmitFixture(t *testing.T) *portalVisibilitySubmitFixtu
 		{"Allowed group", &allowedGroupID},
 		{"Other group", &disallowedGroupID},
 	} {
-		if err := db.QueryRow(`INSERT INTO groups (name, is_active) VALUES (?, true) RETURNING id`, g.name).Scan(g.dst); err != nil {
+		if err := db.QueryRowWrite(`INSERT INTO groups (name, is_active) VALUES (?, true) RETURNING id`, g.name).Scan(g.dst); err != nil {
 			t.Fatalf("insert group %s: %v", g.name, err)
 		}
 	}
@@ -73,7 +73,7 @@ func newPortalVisibilitySubmitFixture(t *testing.T) *portalVisibilitySubmitFixtu
 		}
 	}
 	config := fmt.Sprintf(`{"portal_slug":"visibility-submit","portal_workspace_ids":[%d]}`, workspaceID)
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config, public_slug)
 		VALUES ('Visibility submit portal', 'portal', 'inbound', 'enabled', ?, 'visibility-submit') RETURNING id
 	`, config).Scan(&channelID); err != nil {
@@ -83,7 +83,7 @@ func newPortalVisibilitySubmitFixture(t *testing.T) *portalVisibilitySubmitFixtu
 	insertRequestType := func(name string, visibility any) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO request_types (channel_id, name, item_type_id, workspace_id, is_active, visibility_group_ids)
 			VALUES (?, ?, ?, ?, ?, ?) RETURNING id
 		`, channelID, name, itemTypeID, workspaceID, true, visibility).Scan(&id); err != nil {

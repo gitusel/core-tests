@@ -93,7 +93,7 @@ func TestServiceFindsWorkspaceMilestoneThroughPlanningService(t *testing.T) {
 	tdb := testutils.CreateTestDB(t, true)
 	defer func() { _ = tdb.Close() }()
 	var workspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key) VALUES ('Jira milestone workspace', 'JMW') RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
@@ -144,13 +144,13 @@ func TestDeleteImportedDataEnforcesStateCountAndProvenance(t *testing.T) {
 	}
 
 	var reusedFieldID, createdFieldID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type)
 		VALUES ('Existing field', 'text') RETURNING id
 	`).Scan(&reusedFieldID); err != nil {
 		t.Fatalf("insert reused field: %v", err)
 	}
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type)
 		VALUES ('Imported field', 'text') RETURNING id
 	`).Scan(&createdFieldID); err != nil {

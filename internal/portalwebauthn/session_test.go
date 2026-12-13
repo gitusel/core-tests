@@ -15,7 +15,7 @@ func TestRegistrationSessionRequiresMatchingCustomerAndIsConsumedOnce(t *testing
 	defer func() { _ = db.Close() }()
 
 	var customerID int
-	err := db.QueryRow(
+	err := db.QueryRowWrite(
 		`INSERT INTO portal_customers (name, email) VALUES (?, ?) RETURNING id`,
 		"Passkey Customer",
 		"passkey-customer@example.com",
@@ -24,7 +24,7 @@ func TestRegistrationSessionRequiresMatchingCustomerAndIsConsumedOnce(t *testing
 		t.Fatalf("insert portal customer: %v", err)
 	}
 	var otherCustomerID int
-	err = db.QueryRow(
+	err = db.QueryRowWrite(
 		`INSERT INTO portal_customers (name, email) VALUES (?, ?) RETURNING id`,
 		"Other Customer",
 		"other-customer@example.com",

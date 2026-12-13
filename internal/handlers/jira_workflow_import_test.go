@@ -254,7 +254,7 @@ func TestEnsureJiraConfiguredScreenMapsSupportedFieldsInSourceOrder(t *testing.T
 	handler := NewJiraImportHandler(tdb.GetDatabase(), "jira-screen-test-secret-32-bytes", "", blobstore.Disabled())
 
 	var customFieldID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type, description, options)
 		VALUES ('Impact', 'text', '', '') RETURNING id
 	`).Scan(&customFieldID); err != nil {

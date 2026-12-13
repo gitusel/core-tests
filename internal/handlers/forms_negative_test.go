@@ -44,7 +44,7 @@ func seedRequestTypeForChannel(t *testing.T, db database.Database, requestTypeID
 		t.Fatalf("no seeded item_type available: %v", err)
 	}
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Request type workspace', 'RTW') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Request type workspace', 'RTW') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("seed workspace: %v", err)
 	}
 	if _, err := db.Exec(`

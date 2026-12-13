@@ -47,7 +47,7 @@ func seedEmailPipelineLoad(t *testing.T, rows int) emailLoadFixture {
 	ctx := context.Background()
 
 	var channelID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Load', 'email', 'inbound', 'enabled', '{}')
 		RETURNING id
@@ -55,7 +55,7 @@ func seedEmailPipelineLoad(t *testing.T, rows int) emailLoadFixture {
 		t.Fatalf("insert load channel: %v", err)
 	}
 	var itemID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO items (workspace_id, workspace_item_number, title, frac_index)
 		VALUES (?, 9001, 'Load item', '0.5')
 		RETURNING id
@@ -237,24 +237,24 @@ func seedBenchmarkLoad(b *testing.B, rows int) emailLoadFixture {
 		b.Fatalf("initialize load database: %v", err)
 	}
 	var workspaceID, userID, channelID, itemID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key) VALUES ('Load', 'LOAD') RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		b.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active)
 		VALUES ('load@example.com', 'load', 'Load', 'User', true) RETURNING id
 	`).Scan(&userID); err != nil {
 		b.Fatalf("insert user: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Load', 'email', 'inbound', 'enabled', '{}') RETURNING id
 	`).Scan(&channelID); err != nil {
 		b.Fatalf("insert channel: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, frac_index)
 		VALUES (?, 9001, 'Load item', '0.5') RETURNING id
 	`, workspaceID).Scan(&itemID); err != nil {

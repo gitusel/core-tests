@@ -100,7 +100,7 @@ func TestDurableEventHotQueryPlans(t *testing.T) {
 	const rows = 5000
 	for i := 0; i < rows; i++ {
 		var eventID int
-		if err := tx.QueryRow(`
+		if err := tx.QueryRowWrite(`
 			INSERT INTO domain_events (
 				event_key, workspace_id, aggregate_type, aggregate_id, aggregate_sequence,
 				event_type, payload_version, occurred_at, actor_kind, source_kind, payload

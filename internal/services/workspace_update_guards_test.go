@@ -28,7 +28,7 @@ func newWorkspaceGuardService(t *testing.T) (*WorkspaceService, *testutils.TestD
 func seedPersonalWorkspaceRow(t *testing.T, tdb *testutils.TestDB, ownerID int) int {
 	t.Helper()
 	var id int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active, is_personal, owner_id, description)
 		VALUES ('My Todo List', 'MINE1', true, true, ?, '')
 		RETURNING id

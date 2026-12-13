@@ -309,7 +309,11 @@ func TestTeamsCommentMirrorsIntoThread(t *testing.T) {
 	}
 	ticketID := mustTicketID(t, tdb, "root")
 
-	if err := svc.PostComment(ctx, ticketID, data.UserID, "we are looking into it"); err != nil {
+		// Mirroring needs a channel that sends; the default fixture is inbound only.
+	if _, err := tdb.ExecWrite(`UPDATE channels SET direction = 'both' WHERE id = ?`, channelID); err != nil {
+		t.Fatalf("update channel: %v", err)
+	}
+if err := svc.PostComment(ctx, ticketID, data.UserID, "we are looking into it"); err != nil {
 		t.Fatalf("PostComment: %v", err)
 	}
 	posts := provider.source.posts()
@@ -356,6 +360,10 @@ func TestTeamsPostFailureIsReported(t *testing.T) {
 		t.Fatalf("root: %v", err)
 	}
 	provider.source.postErr = errors.New("graph: HTTP 403: Forbidden")
+	// Posting only happens for a channel that sends, so make this one bidirectional.
+	if _, err := tdb.ExecWrite(`UPDATE channels SET direction = 'both' WHERE id = ?`, channelID); err != nil {
+		t.Fatalf("update channel: %v", err)
+	}
 
 	err := svc.PostComment(ctx, mustTicketID(t, tdb, "root"), data.UserID, "reply")
 	if err == nil {
@@ -472,4 +480,37 @@ func mustTicketID(t *testing.T, tdb *testutils.TestDB, teamsMessageID string) in
 		t.Fatalf("lookup ticket for %s: %v", teamsMessageID, err)
 	}
 	return ticketID
+}
+
+// TestTeamsPostCommentRespectsDirectionAndStatus pins that mirroring into Teams
+// only happens for an enabled channel that sends: an inbound-only or disabled
+// channel must never open the provider or post.
+func TestTeamsPostCommentRespectsDirectionAndStatus(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		direction string
+		status    string
+	}{
+		{"inbound only", "inbound", "enabled"},
+		{"disabled", "both", "disabled"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			svc, tdb, provider, channelID, data := newTeamsSyncForTest(t)
+			ctx := context.Background()
+			if err := svc.ProcessMessage(ctx, channelID, teams.Message{
+				Ref: "root", BodyHTML: "<p>root</p>", Author: "Ada",
+			}); err != nil {
+				t.Fatalf("root: %v", err)
+			}
+			if _, err := tdb.ExecWrite(`UPDATE channels SET direction = ?, status = ? WHERE id = ?`, tc.direction, tc.status, channelID); err != nil {
+				t.Fatalf("update channel: %v", err)
+			}
+			if err := svc.PostComment(ctx, mustTicketID(t, tdb, "root"), data.UserID, "reply"); err != nil {
+				t.Fatalf("PostComment: %v", err)
+			}
+			if len(provider.source.posted) != 0 || provider.openedRef.ChannelID != "" {
+				t.Fatalf("provider was used for a %s channel: posted=%d opened=%+v", tc.name, len(provider.source.posted), provider.openedRef)
+			}
+		})
+	}
 }

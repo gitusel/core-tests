@@ -130,7 +130,7 @@ func TestPreflightJiraAssetFieldsResolvesByFieldAcrossProjects(t *testing.T) {
 			t.Fatalf("insert asset set %s: %v", schemaID, err)
 		}
 		var typeID int
-		if err := db.QueryRow(`INSERT INTO asset_types (set_id, name) VALUES (?, ?) RETURNING id`, setID, "Type "+schemaID).Scan(&typeID); err != nil {
+		if err := db.QueryRowWrite(`INSERT INTO asset_types (set_id, name) VALUES (?, ?) RETURNING id`, setID, "Type "+schemaID).Scan(&typeID); err != nil {
 			t.Fatalf("insert asset type %s: %v", schemaID, err)
 		}
 		if _, err := db.ExecWrite(`
@@ -232,19 +232,19 @@ func TestResolveJiraIssueAssetReferencesUsesImportedAssetMappings(t *testing.T) 
 	insertJiraImportJob(t, db, "job-assets", "conn-1", "running", []string{"ASFJ"})
 
 	var setID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO asset_management_sets (name, description) VALUES ('Imported Assets', '') RETURNING id
 	`).Scan(&setID); err != nil {
 		t.Fatalf("insert asset set: %v", err)
 	}
 	var typeID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO asset_types (set_id, name) VALUES (?, 'Laptop') RETURNING id
 	`, setID).Scan(&typeID); err != nil {
 		t.Fatalf("insert asset type: %v", err)
 	}
 	var assetID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO assets (set_id, asset_type_id, title, asset_tag, custom_field_values)
 		VALUES (?, ?, 'Laptop 1', 'LAP-1', '{}') RETURNING id
 	`, setID, typeID).Scan(&assetID); err != nil {
@@ -295,7 +295,7 @@ func TestJiraAssetHierarchyReferencesStatusesAndUsersUseNativeModels(t *testing.
 	insertJiraImportJob(t, db, "job-assets", "conn-assets", "running", []string{"ASSET"})
 
 	var setID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO asset_management_sets (name, description)
 		VALUES ('Jira Assets Fidelity', '') RETURNING id
 	`).Scan(&setID); err != nil {
@@ -331,25 +331,25 @@ func TestJiraAssetHierarchyReferencesStatusesAndUsersUseNativeModels(t *testing.
 	}
 
 	var typeID, fieldID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO asset_types (set_id, name) VALUES (?, 'Server') RETURNING id
 	`, setID).Scan(&typeID); err != nil {
 		t.Fatalf("create asset type: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type)
 		VALUES ('Depends on', 'asset') RETURNING id
 	`).Scan(&fieldID); err != nil {
 		t.Fatalf("create asset reference field: %v", err)
 	}
 	var targetID, sourceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO assets (set_id, asset_type_id, title, asset_tag, custom_field_values)
 		VALUES (?, ?, 'Database', 'DB-1', '{}') RETURNING id
 	`, setID, typeID).Scan(&targetID); err != nil {
 		t.Fatalf("create target asset: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO assets (set_id, asset_type_id, title, asset_tag, custom_field_values)
 		VALUES (?, ?, 'Application', 'APP-1', '{}') RETURNING id
 	`, setID, typeID).Scan(&sourceID); err != nil {

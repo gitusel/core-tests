@@ -37,7 +37,7 @@ func TestHomepageIncludesDashboardLayoutSnapshot(t *testing.T) {
 	}
 
 	var userID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES ('homepage@example.test', 'homepage-test', 'Home', 'Page')
 		RETURNING id

@@ -105,7 +105,7 @@ func TestEnsurePortalCustomersImportsAllObservedCustomersWithoutInternalUsers(t 
 	h := NewJiraImportHandler(db, "jira-jsm-all-customers-test", "", blobstore.Disabled())
 
 	var channelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Help Portal', 'portal', 'inbound', 'enabled', '{}') RETURNING id
 	`).Scan(&channelID); err != nil {
@@ -174,7 +174,7 @@ func TestEnsureJiraPortalCreatesRequestTypesBeforeCustomers(t *testing.T) {
 	h := NewJiraImportHandler(db, "jira-jsm-import-test-secret-32", "", blobstore.Disabled())
 
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active) VALUES ('Help Desk', 'HELP', true) RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("create workspace: %v", err)
@@ -323,7 +323,7 @@ func TestEnsureJiraPortalCreatesRequestTypesBeforeCustomers(t *testing.T) {
 	}
 
 	var secondChannelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Second Help Portal', 'portal', 'inbound', 'enabled', '{}') RETURNING id
 	`).Scan(&secondChannelID); err != nil {
@@ -352,7 +352,7 @@ func TestImportJiraServiceManagementRequestUsesPortalCustomerAttribution(t *test
 	h := NewJiraImportHandler(db, "jira-jsm-attribution-test-secret", "", blobstore.Disabled())
 
 	var workspaceID, itemTypeID, statusID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active) VALUES ('Help Desk', 'HELP', true) RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("create workspace: %v", err)
@@ -514,7 +514,7 @@ func TestEnsureJiraCustomerOrganizationsCreatesOrganizationBeforeCustomer(t *tes
 	}
 
 	var channelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Help Portal', 'portal', 'inbound', 'enabled', '{}') RETURNING id
 	`).Scan(&channelID); err != nil {
@@ -575,7 +575,7 @@ func TestEnsureJiraCustomerOrganizationsDiscoversCustomersWithoutCreatingOrganiz
 		t.Fatalf("customer organization count = %d, want 0", organizationCount)
 	}
 	var channelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Help Portal', 'portal', 'inbound', 'enabled', '{}') RETURNING id
 	`).Scan(&channelID); err != nil {

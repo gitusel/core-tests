@@ -30,7 +30,7 @@ func TestImportJiraSavedFilterWithUnsupportedPredicateIsNonExecutable(t *testing
 	h := NewJiraImportHandler(db, "jira-unsupported-jql-secret", "", blobstore.Disabled())
 
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active) VALUES ('Filter Workspace', 'FLT', true) RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("create workspace: %v", err)
@@ -80,7 +80,7 @@ func TestImportJiraSavedFilterWithOnlyUnsupportedOrderingStaysExecutable(t *test
 	h := NewJiraImportHandler(db, "jira-unsupported-order-secret", "", blobstore.Disabled())
 
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active) VALUES ('Order Workspace', 'ORD', true) RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("create workspace: %v", err)

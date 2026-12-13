@@ -35,7 +35,7 @@ func TestUpdateSharingRejectsQueryChangedAfterAuthorization(t *testing.T) {
 		}
 	}
 	var workspaceBID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Workspace B', 'WSB') RETURNING id`).Scan(&workspaceBID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Workspace B', 'WSB') RETURNING id`).Scan(&workspaceBID); err != nil {
 		t.Fatalf("insert workspace B: %v", err)
 	}
 	if err := permissions.InvalidateUserCache(seed.UserID); err != nil {

@@ -24,13 +24,13 @@ func seedPublicRequestVirtualValidation(t *testing.T) (*testutils.TestDB, int, i
 	}
 
 	var workspaceID, itemTypeID, userID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Public virtual requests', 'PVR') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Public virtual requests', 'PVR') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO item_types (name) VALUES ('Public virtual request') RETURNING id`).Scan(&itemTypeID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO item_types (name) VALUES ('Public virtual request') RETURNING id`).Scan(&itemTypeID); err != nil {
 		t.Fatalf("insert item type: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active)
 		VALUES ('virtual@example.test', 'virtual-user', 'Virtual', 'User', true) RETURNING id
 	`).Scan(&userID); err != nil {
@@ -43,13 +43,13 @@ func seedPublicRequestVirtualValidation(t *testing.T) (*testutils.TestDB, int, i
 		slugConfigKey := channelType + "_slug"
 		config := fmt.Sprintf(`{%q:%q,%q:[%d]}`, slugConfigKey, slug, workspaceConfigKey, workspaceID)
 		var channelID, requestTypeID int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO channels (name, type, direction, status, config, public_slug)
 			VALUES (?, ?, 'inbound', 'enabled', ?, ?) RETURNING id
 		`, channelType+" channel", channelType, config, slug).Scan(&channelID); err != nil {
 			t.Fatalf("insert %s channel: %v", channelType, err)
 		}
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO request_types (channel_id, name, item_type_id, workspace_id, is_active)
 			VALUES (?, ?, ?, ?, true) RETURNING id
 		`, channelID, channelType+" request", itemTypeID, workspaceID).Scan(&requestTypeID); err != nil {

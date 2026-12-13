@@ -46,7 +46,7 @@ func TestPrepareJiraServiceManagementImportDegradesWhenOrganizationsUnavailable(
 	h := NewJiraImportHandler(db, "jira-jsm-degradation-secret", "", blobstore.Disabled())
 
 	var workspaceID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active) VALUES ('Help Desk', 'HELP', true) RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("create workspace: %v", err)

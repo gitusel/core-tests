@@ -97,7 +97,7 @@ func TestSCMHealthRepositoryTracksFailuresRecoveryAndIsolation(t *testing.T) {
 func createSCMHealthConnection(t *testing.T, db database.Database, workspaceID int, suffix string, enabled bool) int {
 	t.Helper()
 	var providerID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO scm_providers (slug, name, provider_type, auth_method, enabled)
 		VALUES (?, ?, 'github', 'pat', true)
 		RETURNING id
@@ -105,7 +105,7 @@ func createSCMHealthConnection(t *testing.T, db database.Database, workspaceID i
 		t.Fatalf("create SCM provider: %v", err)
 	}
 	var connectionID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspace_scm_connections (workspace_id, scm_provider_id, enabled)
 		VALUES (?, ?, ?)
 		RETURNING id

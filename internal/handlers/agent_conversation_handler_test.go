@@ -73,7 +73,7 @@ func newConversationHandler(t *testing.T) (*AIHandler, *models.User, database.Da
 		t.Fatal(err)
 	}
 	var userID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users(email, username, first_name, last_name, is_active)
 		VALUES ('chat@example.test', 'chat-user', 'Chat', 'User', true) RETURNING id
 	`).Scan(&userID); err != nil {
@@ -256,7 +256,7 @@ func TestAuditAgentTranscriptResolvesCorrelationWithoutParticipantAccess(t *test
 func TestAIChatStandardSessionUsesProfileIdentityWorkspaceAndSafeTools(t *testing.T) {
 	handler, user, db, upstream := newConversationHandler(t)
 	var agentID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users(email, username, first_name, last_name, is_agent, is_active)
 		VALUES ('review-agent@example.test', 'review-agent', 'Review', 'Agent', true, true) RETURNING id
 	`).Scan(&agentID); err != nil {
@@ -269,7 +269,7 @@ func TestAIChatStandardSessionUsesProfileIdentityWorkspaceAndSafeTools(t *testin
 		t.Fatal(err)
 	}
 	var profileID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspace_agent_bindings(
 			workspace_id, acting_user_id, acting_user_kind, profile_type,
 			lifecycle, profile_version, identity_class, purpose,
@@ -339,7 +339,7 @@ func TestAIChatStandardSessionUsesProfileIdentityWorkspaceAndSafeTools(t *testin
 func TestAgentSessionEndpointsHideStandardSessionAfterWorkspaceRevocation(t *testing.T) {
 	handler, user, db, _ := newConversationHandler(t)
 	var agentID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users(email, username, first_name, last_name, is_agent, is_active)
 		VALUES ('revoked-agent@example.test', 'revoked-agent', 'Revoked', 'Agent', true, true)
 		RETURNING id
@@ -353,7 +353,7 @@ func TestAgentSessionEndpointsHideStandardSessionAfterWorkspaceRevocation(t *tes
 		t.Fatal(err)
 	}
 	var profileID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO workspace_agent_bindings(
 			workspace_id, acting_user_id, acting_user_kind, profile_type,
 			lifecycle, profile_version, identity_class, purpose,
@@ -411,7 +411,7 @@ func TestAgentSessionEndpointsHideStandardSessionAfterWorkspaceRevocation(t *tes
 func TestDailyBriefingHidesSnapshotAfterSourceWorkspaceRevocation(t *testing.T) {
 	handler, user, db, _ := newConversationHandler(t)
 	var keeperID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users(email, username, first_name, last_name, is_active)
 		VALUES ('briefing-keeper@example.test', 'briefing-keeper', 'Briefing', 'Keeper', true)
 		RETURNING id

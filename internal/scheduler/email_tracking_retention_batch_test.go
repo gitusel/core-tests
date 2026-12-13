@@ -16,7 +16,7 @@ func TestRetentionSweeperDeletesLargeBacklogInBatchesAndKeepsAnchors(t *testing.
 	ctx := context.Background()
 
 	var channelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Bulk retention', 'email', 'inbound', 'enabled', '{"email_tracking_retention_days": 1}')
 		RETURNING id

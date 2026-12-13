@@ -14,7 +14,7 @@ func TestBoardConfigurationRepositoryCompletedItemRetention(t *testing.T) {
 	defer tdb.Close()
 
 	var workspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key) VALUES ('Retention board', 'RTN') RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("create workspace: %v", err)

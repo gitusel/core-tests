@@ -68,7 +68,7 @@ func (f *hierarchyCountFixture) insertItem(t *testing.T, workspaceID int, title 
 	t.Helper()
 	f.nextFrac++
 	var id int
-	if err := f.db.QueryRow(`
+	if err := f.db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, parent_id, estimate_minutes, frac_index, created_at, updated_at)
 		VALUES (?, ?, ?, '', ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id

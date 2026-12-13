@@ -32,7 +32,7 @@ func seedPortalAttachmentItem(t *testing.T, tdb *testutils.TestDB, attachmentPat
 	}
 
 	var customerID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO portal_customers (name, email) VALUES ('Cara Customer', ?) RETURNING id
 	`, "cara-"+strings.ReplaceAll(t.Name(), "/", "_")+"@example.com").Scan(&customerID); err != nil {
 		t.Fatalf("insert portal customer: %v", err)

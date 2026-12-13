@@ -21,7 +21,7 @@ func newKnowledgeBaseValidationFixture(t *testing.T, grantAdmin bool) (*ChannelC
 	data := tdb.SeedTestData(t)
 
 	var otherWorkspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, active) VALUES ('Unmanaged KB workspace', 'UKBW', true) RETURNING id
 	`).Scan(&otherWorkspaceID); err != nil {
 		t.Fatalf("create unmanaged workspace: %v", err)

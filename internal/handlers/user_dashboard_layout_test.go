@@ -29,7 +29,7 @@ func newDashboardLayoutHandler(t *testing.T) (*UserPreferencesHandler, int) {
 	}
 
 	var userID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES ('layout@example.test', 'layout-test', 'Lay', 'Out')
 		RETURNING id

@@ -195,7 +195,7 @@ func setupProcessorTestEnv(t *testing.T, withAttachments bool) *processorTestEnv
 		EmailItemTypeID:  &itemTypeID,
 	})
 	var channelIDInt64 int64
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config, created_at, updated_at)
 		VALUES ('Test Email', 'imap', 'inbound', 'enabled', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
 		RETURNING id
@@ -371,7 +371,7 @@ func TestProcessor_ReplyFromHeaderCannotAssumeLinkedUserIdentity(t *testing.T) {
 	// The portal customer who owns the request is linked to an internal user,
 	// as a staff member with a portal login would be.
 	var customerID int
-	if err := env.db.QueryRow(`
+	if err := env.db.QueryRowWrite(`
 		INSERT INTO portal_customers (name, email, created_via) VALUES ('Customer', ?, 'agent') RETURNING id
 	`, original.From.Address).Scan(&customerID); err != nil {
 		t.Fatalf("insert email portal customer: %v", err)
@@ -813,7 +813,7 @@ func TestProcessor_RemovedParticipantReplyDoesNotAppendToTicket(t *testing.T) {
 	itemID := *origResult.ItemID
 
 	var customerID int
-	if err := env.db.QueryRow(`INSERT INTO portal_customers (name, email, created_via) VALUES ('Participant', 'participant@example.com', 'agent') RETURNING id`).Scan(&customerID); err != nil {
+	if err := env.db.QueryRowWrite(`INSERT INTO portal_customers (name, email, created_via) VALUES ('Participant', 'participant@example.com', 'agent') RETURNING id`).Scan(&customerID); err != nil {
 		t.Fatalf("insert participant customer: %v", err)
 	}
 	participants := services.NewItemParticipantService(env.db)

@@ -41,7 +41,7 @@ func setupApprovalChannelFixture(t *testing.T) approvalChannelFixture {
 	}
 
 	var userID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active)
 		VALUES ('channel-approver@example.test', 'channel-approver', 'Channel', 'Approver', true)
 		RETURNING id
@@ -49,7 +49,7 @@ func setupApprovalChannelFixture(t *testing.T) approvalChannelFixture {
 		t.Fatalf("insert user: %v", err)
 	}
 	var customerID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO portal_customers (name, email, user_id)
 		VALUES ('Shared customer', 'shared-customer@example.test', ?)
 		RETURNING id
@@ -57,7 +57,7 @@ func setupApprovalChannelFixture(t *testing.T) approvalChannelFixture {
 		t.Fatalf("insert customer: %v", err)
 	}
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Approval channels', 'ACS') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Approval channels', 'ACS') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 
@@ -65,7 +65,7 @@ func setupApprovalChannelFixture(t *testing.T) approvalChannelFixture {
 		t.Helper()
 		var id int
 		config := fmt.Sprintf(`{"portal_slug":%q,"portal_workspace_ids":[%d]}`, slug, workspaceID)
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO channels (name, type, direction, status, config, public_slug)
 			VALUES (?, 'portal', 'inbound', 'enabled', ?, ?) RETURNING id
 		`, slug, config, slug).Scan(&id); err != nil {
@@ -83,7 +83,7 @@ func setupApprovalChannelFixture(t *testing.T) approvalChannelFixture {
 	insertStatus := func(name string) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`INSERT INTO statuses (name, category_id) VALUES (?, ?) RETURNING id`, name, categoryID).Scan(&id); err != nil {
+		if err := db.QueryRowWrite(`INSERT INTO statuses (name, category_id) VALUES (?, ?) RETURNING id`, name, categoryID).Scan(&id); err != nil {
 			t.Fatalf("insert status %s: %v", name, err)
 		}
 		return id
@@ -92,13 +92,13 @@ func setupApprovalChannelFixture(t *testing.T) approvalChannelFixture {
 	terminalStatusID := insertStatus("Approval channel terminal")
 
 	var workflowID int
-	if err := db.QueryRow(`INSERT INTO workflows (name) VALUES ('Approval channel workflow') RETURNING id`).Scan(&workflowID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workflows (name) VALUES ('Approval channel workflow') RETURNING id`).Scan(&workflowID); err != nil {
 		t.Fatalf("insert workflow: %v", err)
 	}
 	insertTransition := func(fromID, toID int) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO workflow_transitions (workflow_id, from_status_id, to_status_id)
 			VALUES (?, ?, ?) RETURNING id
 		`, workflowID, fromID, toID).Scan(&id); err != nil {
@@ -110,13 +110,13 @@ func setupApprovalChannelFixture(t *testing.T) approvalChannelFixture {
 	denyTransitionID := insertTransition(terminalStatusID, statusID)
 
 	var approvalSetID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO approval_sets (name, workflow_id) VALUES ('Approval channel set', ?) RETURNING id
 	`, workflowID).Scan(&approvalSetID); err != nil {
 		t.Fatalf("insert approval set: %v", err)
 	}
 	var approvalSetStatusID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO approval_set_statuses
 			(approval_set_id, status_id, approve_transition_id, deny_transition_id, step_mode)
 		VALUES (?, ?, ?, ?, 'sequential') RETURNING id
@@ -124,7 +124,7 @@ func setupApprovalChannelFixture(t *testing.T) approvalChannelFixture {
 		t.Fatalf("insert approval set status: %v", err)
 	}
 	var approvalStepID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO approval_steps
 			(approval_set_status_id, display_order, name, approver_source, allow_self_approval, on_leave_strategy)
 		VALUES (?, 0, 'Shared approvers', 'creator', true, 'keep') RETURNING id
@@ -149,7 +149,7 @@ func setupApprovalChannelFixture(t *testing.T) approvalChannelFixture {
 		}
 		itemID := int(itemID64)
 		var requestID int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO approval_requests
 				(item_id, approval_set_status_id, status_id, triggered_by_user_id, status)
 			VALUES (?, ?, ?, ?, 'pending') RETURNING id
@@ -157,7 +157,7 @@ func setupApprovalChannelFixture(t *testing.T) approvalChannelFixture {
 			t.Fatalf("insert request: %v", err)
 		}
 		var stepInstanceID int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO approval_step_instances
 				(approval_request_id, approval_step_id, display_order, status, started_at)
 			VALUES (?, ?, 0, 'pending', CURRENT_TIMESTAMP) RETURNING id
@@ -309,7 +309,7 @@ func TestPortalServedWorkspaceHonoursPortalConfig(t *testing.T) {
 		t.Fatalf("load served workspace: %v", err)
 	}
 	var otherWorkspaceID int
-	if err := fx.db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Unserved', 'UNSERVED') RETURNING id`).Scan(&otherWorkspaceID); err != nil {
+	if err := fx.db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Unserved', 'UNSERVED') RETURNING id`).Scan(&otherWorkspaceID); err != nil {
 		t.Fatalf("insert other workspace: %v", err)
 	}
 
@@ -335,7 +335,7 @@ func TestPortalServedWorkspaceHonoursPortalConfig(t *testing.T) {
 func (fx approvalChannelFixture) insertMailbox(t *testing.T, name string) int {
 	t.Helper()
 	var id int
-	if err := fx.db.QueryRow(`
+	if err := fx.db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status)
 		VALUES (?, 'imap', 'inbound', 'enabled') RETURNING id
 	`, name).Scan(&id); err != nil {
@@ -349,7 +349,7 @@ func (fx approvalChannelFixture) insertMailbox(t *testing.T, name string) int {
 func (fx approvalChannelFixture) insertIntake(t *testing.T, mailboxID int, portalChannelID *int, folder string) int {
 	t.Helper()
 	var id int
-	if err := fx.db.QueryRow(`
+	if err := fx.db.QueryRowWrite(`
 		INSERT INTO intakes (mailbox_id, folder, workspace_id, portal_channel_id, status)
 		VALUES (?, ?, ?, ?, 'enabled') RETURNING id
 	`, mailboxID, folder, fx.workspaceID, portalChannelID).Scan(&id); err != nil {
@@ -376,7 +376,7 @@ func (fx approvalChannelFixture) insertIntakeRequest(t *testing.T, mailboxID int
 		t.Fatalf("insert intake item: %v", err)
 	}
 	var requestID int
-	if err := fx.db.QueryRow(`
+	if err := fx.db.QueryRowWrite(`
 		INSERT INTO approval_requests
 			(item_id, approval_set_status_id, status_id, triggered_by_user_id, status)
 		VALUES (?, ?, ?, ?, 'pending') RETURNING id
@@ -384,7 +384,7 @@ func (fx approvalChannelFixture) insertIntakeRequest(t *testing.T, mailboxID int
 		t.Fatalf("insert intake approval request: %v", err)
 	}
 	var stepInstanceID int
-	if err := fx.db.QueryRow(`
+	if err := fx.db.QueryRowWrite(`
 		INSERT INTO approval_step_instances
 			(approval_request_id, approval_step_id, display_order, status, started_at)
 		VALUES (?, ?, 0, 'pending', CURRENT_TIMESTAMP) RETURNING id

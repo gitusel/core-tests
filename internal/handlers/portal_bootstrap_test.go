@@ -28,15 +28,15 @@ func setupPortalBootstrapTest(t *testing.T) (database.Database, int, int) {
 	}
 
 	var workspaceID, itemTypeID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Portal bootstrap', 'PB') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Portal bootstrap', 'PB') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO item_types (name) VALUES ('Portal bootstrap request') RETURNING id`).Scan(&itemTypeID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO item_types (name) VALUES ('Portal bootstrap request') RETURNING id`).Scan(&itemTypeID); err != nil {
 		t.Fatalf("insert item type: %v", err)
 	}
 	config := fmt.Sprintf(`{"portal_slug":"support","portal_title":"Support","portal_workspace_ids":[%d]}`, workspaceID)
 	var channelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config, public_slug)
 		VALUES ('Support portal', 'portal', 'inbound', 'enabled', ?, 'support') RETURNING id
 	`, config).Scan(&channelID); err != nil {
@@ -90,14 +90,14 @@ func TestAuthenticatedPortalBootstrapAssetReportsUseExactSafeContract(t *testing
 		t.Fatalf("load item type: %v", err)
 	}
 	var assetSetID int
-	if err := db.QueryRow(`INSERT INTO asset_management_sets (name) VALUES ('Internal inventory') RETURNING id`).Scan(&assetSetID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO asset_management_sets (name) VALUES ('Internal inventory') RETURNING id`).Scan(&assetSetID); err != nil {
 		t.Fatalf("insert asset set: %v", err)
 	}
 	if _, err := db.ExecWrite(`INSERT INTO asset_set_portal_access (set_id) VALUES (?)`, assetSetID); err != nil {
 		t.Fatalf("grant portal access: %v", err)
 	}
 	var reportID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO asset_reports
 			(channel_id, asset_set_id, name, description, cql_query, icon, color, display_order,
 			 column_config, visibility_group_ids, visibility_org_ids, run_mode, item_type_id, workspace_id, config)
@@ -134,7 +134,7 @@ func TestAuthenticatedPortalBootstrapAssetReportsUseExactSafeContract(t *testing
 func TestPortalUserBootstrapUsesValidatedInternalContext(t *testing.T) {
 	db, _, _ := setupPortalBootstrapTest(t)
 	var userID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active)
 		VALUES ('portal-user@example.test', 'portal-user', 'Portal', 'User', true) RETURNING id
 	`).Scan(&userID); err != nil {

@@ -497,7 +497,7 @@ func TestCustomFieldHandler_DeleteLinkingFieldGuardsMirrorValues(t *testing.T) {
 	primaryID, mirrorID := createLinkedFieldPair(t, tdb)
 
 	var workspaceID int
-	if err := tdb.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Mirror guard', 'MGD') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := tdb.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Mirror guard', 'MGD') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	if _, err := services.CreateItem(tdb.GetDatabase(), services.ItemCreationParams{
@@ -571,13 +571,13 @@ func TestCustomFieldHandler_DeleteLinkingFieldCleansMirrorMaintenance(t *testing
 
 func createLinkedFieldPair(t *testing.T, tdb *testutils.TestDB) (primaryID, mirrorID int) {
 	t.Helper()
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type, options)
 		VALUES ('Mirror field', 'linking', '{}') RETURNING id
 	`).Scan(&mirrorID); err != nil {
 		t.Fatalf("insert mirror field: %v", err)
 	}
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type, options)
 		VALUES ('Primary field', 'linking', ?) RETURNING id
 	`, fmt.Sprintf(`{"mirror_field_id":%d}`, mirrorID)).Scan(&primaryID); err != nil {
@@ -598,7 +598,7 @@ func TestCustomFieldHandler_Delete_RemovesOnlyDeletedFieldFromLayouts(t *testing
 	retained := createField(t, handler, "Keep in layouts", "date")
 
 	var screenID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO screens (name, description)
 		VALUES ('Custom field deletion screen', '')
 		RETURNING id
@@ -624,7 +624,7 @@ func TestCustomFieldHandler_Delete_RemovesOnlyDeletedFieldFromLayouts(t *testing
 	}
 
 	var workspaceID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO workspaces (name, key) VALUES ('Custom field deletion', 'CFD') RETURNING id
 	`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
@@ -658,7 +658,7 @@ func TestCustomFieldHandler_Delete_RemovesOnlyDeletedFieldFromLayouts(t *testing
 		t.Fatalf("encode roadmap config: %v", err)
 	}
 	var boardConfigID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO board_configurations (workspace_id, list_columns, card_fields, roadmap_config)
 		VALUES (?, ?, ?, ?)
 		RETURNING id
@@ -764,7 +764,7 @@ func TestCustomFieldHandler_Delete_SystemDefault(t *testing.T) {
 
 	// Insert a system_default field directly via SQL
 	var id int
-	err := tdb.QueryRow(`
+	err := tdb.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type, required, display_order, system_default, created_at, updated_at)
 		VALUES ('System Field', 'text', false, 1, true, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`).Scan(&id)

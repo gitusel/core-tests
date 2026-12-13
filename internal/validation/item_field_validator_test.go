@@ -373,7 +373,7 @@ func setupTestData(t *testing.T, tdb *testutils.TestDB) *TestData {
 
 	// Create workspace
 	var workspaceID64 int64
-	if err := tdb.DB.QueryRow(`
+	if err := tdb.DB.QueryRowWrite(`
 		INSERT INTO workspaces (name, key, description, created_at, updated_at)
 		VALUES ('Test Workspace', 'TEST', 'Test workspace', ?, ?)
 		RETURNING id
@@ -394,7 +394,7 @@ func setupTestData(t *testing.T, tdb *testutils.TestDB) *TestData {
 	err = tdb.DB.QueryRow("SELECT id FROM statuses WHERE category_id = ? LIMIT 1", statusCategoryID).Scan(&statusID)
 	if err != nil {
 		var statusIDInt64 int64
-		if err := tdb.DB.QueryRow(`
+		if err := tdb.DB.QueryRowWrite(`
 			INSERT INTO statuses (name, description, category_id, created_at, updated_at)
 			VALUES ('Open', 'Open status', ?, ?, ?)
 			RETURNING id
@@ -416,7 +416,7 @@ func setupTestData(t *testing.T, tdb *testutils.TestDB) *TestData {
 	err = tdb.DB.QueryRow("SELECT id FROM users LIMIT 1").Scan(&userID)
 	if err != nil {
 		var userID64 int64
-		if err := tdb.DB.QueryRow(`
+		if err := tdb.DB.QueryRowWrite(`
 			INSERT INTO users (username, email, first_name, last_name, password_hash, created_at, updated_at)
 			VALUES ('testuser', 'test@example.com', 'Test', 'User', 'hash', ?, ?)
 			RETURNING id
@@ -431,7 +431,7 @@ func setupTestData(t *testing.T, tdb *testutils.TestDB) *TestData {
 	err = tdb.DB.QueryRow("SELECT id FROM time_projects LIMIT 1").Scan(&projectID)
 	if err != nil {
 		var projectID64 int64
-		if err := tdb.DB.QueryRow(`
+		if err := tdb.DB.QueryRowWrite(`
 			INSERT INTO time_projects (name, description, created_at, updated_at)
 			VALUES ('Test Project', 'Test project', ?, ?)
 			RETURNING id

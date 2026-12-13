@@ -50,7 +50,7 @@ func TestProcessEmailRejectsMissingInputWithoutPanic(t *testing.T) {
 func TestTrackingPreclaimRecoversOnlyStaleIncompleteClaims(t *testing.T) {
 	db := newProcessorRegressionTestDB(t)
 	var channelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction)
 		VALUES ('Inbound', 'email', 'inbound') RETURNING id
 	`).Scan(&channelID); err != nil {
@@ -85,10 +85,10 @@ func TestTrackingPreclaimRecoversOnlyStaleIncompleteClaims(t *testing.T) {
 	}
 
 	var workspaceID, itemID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Test', 'TST') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Test', 'TST') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, frac_index)
 		VALUES (?, 1, 'Claimed item', ?) RETURNING id
 	`, workspaceID, testutils.NextTestFracIndex()).Scan(&itemID); err != nil {
@@ -130,7 +130,7 @@ func TestSenderThreadParticipationIsItemScoped(t *testing.T) {
 	insertChannel := func(name string) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRow(`
+		if err := db.QueryRowWrite(`
 			INSERT INTO channels (name, type, direction)
 			VALUES (?, 'email', 'inbound') RETURNING id
 		`, name).Scan(&id); err != nil {
@@ -142,16 +142,16 @@ func TestSenderThreadParticipationIsItemScoped(t *testing.T) {
 	secondChannelID := insertChannel("Second mailbox")
 
 	var workspaceID, itemID, otherItemID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Thread', 'THR') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Thread', 'THR') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, channel_id, contact_email, frac_index)
 		VALUES (?, 1, 'Thread item', ?, 'sender@example.com', ?) RETURNING id
 	`, workspaceID, firstChannelID, testutils.NextTestFracIndex()).Scan(&itemID); err != nil {
 		t.Fatalf("insert item: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, channel_id, frac_index)
 		VALUES (?, 2, 'Other item', ?, ?) RETURNING id
 	`, workspaceID, secondChannelID, testutils.NextTestFracIndex()).Scan(&otherItemID); err != nil {
@@ -197,22 +197,22 @@ func TestSenderThreadParticipationIsItemScoped(t *testing.T) {
 func TestFindParentItemRoutesPortalReplyAcrossChannels(t *testing.T) {
 	db := newProcessorRegressionTestDB(t)
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Portal loop', 'PLP') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Portal loop', 'PLP') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	var portalChannelID, emailChannelID int
-	if err := db.QueryRow(`INSERT INTO channels (name, type, direction) VALUES ('Portal', 'portal', 'inbound') RETURNING id`).Scan(&portalChannelID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO channels (name, type, direction) VALUES ('Portal', 'portal', 'inbound') RETURNING id`).Scan(&portalChannelID); err != nil {
 		t.Fatalf("insert portal channel: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO channels (name, type, direction) VALUES ('Mailbox', 'email', 'inbound') RETURNING id`).Scan(&emailChannelID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO channels (name, type, direction) VALUES ('Mailbox', 'email', 'inbound') RETURNING id`).Scan(&emailChannelID); err != nil {
 		t.Fatalf("insert email channel: %v", err)
 	}
 	var customerID int
-	if err := db.QueryRow(`INSERT INTO portal_customers (name, email) VALUES ('Customer', 'customer@example.com') RETURNING id`).Scan(&customerID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO portal_customers (name, email) VALUES ('Customer', 'customer@example.com') RETURNING id`).Scan(&customerID); err != nil {
 		t.Fatalf("insert customer: %v", err)
 	}
 	var itemID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, channel_id, creator_portal_customer_id, frac_index)
 		VALUES (?, 1, 'Portal request', ?, ?, ?) RETURNING id
 	`, workspaceID, portalChannelID, customerID, testutils.NextTestFracIndex()).Scan(&itemID); err != nil {
@@ -262,13 +262,13 @@ func TestFindParentItemRoutesPortalReplyAcrossChannels(t *testing.T) {
 func TestFindParentItemAcceptsLegacyBareMessageID(t *testing.T) {
 	db := newProcessorRegressionTestDB(t)
 	var workspaceID, channelID, itemID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Legacy thread', 'LTH') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Legacy thread', 'LTH') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`INSERT INTO channels (name, type, direction) VALUES ('Legacy mailbox', 'email', 'inbound') RETURNING id`).Scan(&channelID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO channels (name, type, direction) VALUES ('Legacy mailbox', 'email', 'inbound') RETURNING id`).Scan(&channelID); err != nil {
 		t.Fatalf("insert channel: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, channel_id, contact_email, frac_index)
 		VALUES (?, 1, 'Legacy thread item', ?, 'sender@example.com', ?) RETURNING id
 	`, workspaceID, channelID, testutils.NextTestFracIndex()).Scan(&itemID); err != nil {

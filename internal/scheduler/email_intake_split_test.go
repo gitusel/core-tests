@@ -84,7 +84,7 @@ func TestEmailScheduler_MultiIntakeMailboxPollsEachFolderIndependently(t *testin
 	}
 
 	var channelID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Shared mailbox', 'email', 'inbound', 'enabled', '{}')
 		RETURNING id
@@ -95,7 +95,7 @@ func TestEmailScheduler_MultiIntakeMailboxPollsEachFolderIndependently(t *testin
 	insertIntake := func(folder string) int {
 		t.Helper()
 		var id int
-		if err := db.QueryRowContext(ctx, `
+		if err := db.QueryRowWriteContext(ctx, `
 			INSERT INTO intakes (mailbox_id, folder, workspace_id, item_type_id, status)
 			VALUES (?, ?, ?, ?, 'enabled')
 			RETURNING id
@@ -171,7 +171,7 @@ func TestEmailScheduler_DisabledIntakeDoesNotFallBackToLegacyConfig(t *testing.T
 
 	legacyConfig := fmt.Sprintf(`{"email_workspace_id":%d,"email_item_type_id":%d}`, data.WorkspaceID, itemTypeID)
 	var channelID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Legacy mailbox', 'email', 'inbound', 'enabled', ?)
 		RETURNING id
@@ -226,7 +226,7 @@ func TestEmailScheduler_MultiIntakeMailboxIsIdempotentAcrossPolls(t *testing.T) 
 		t.Fatalf("load default item type: %v", err)
 	}
 	var channelID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Shared mailbox', 'email', 'inbound', 'enabled', '{}')
 		RETURNING id
@@ -291,7 +291,7 @@ func TestEmailScheduler_IntakeDispositionInheritsAndOverridesMailboxDefault(t *t
 				t.Fatalf("load default item type: %v", err)
 			}
 			var channelID int
-			if err := db.QueryRowContext(ctx, `
+			if err := db.QueryRowWriteContext(ctx, `
 				INSERT INTO channels (name, type, direction, status, config)
 				VALUES ('Mailbox', 'email', 'inbound', 'enabled', '{}')
 				RETURNING id
@@ -355,7 +355,7 @@ func TestEmailScheduler_PortalIntakeRoutesByIntakeWorkspaceAndType(t *testing.T)
 		t.Fatalf("marshal portal config: %v", err)
 	}
 	var portalID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Intake portal', 'portal', 'inbound', 'enabled', ?)
 		RETURNING id
@@ -364,7 +364,7 @@ func TestEmailScheduler_PortalIntakeRoutesByIntakeWorkspaceAndType(t *testing.T)
 	}
 
 	var channelID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Portal mailbox', 'email', 'inbound', 'enabled', '{}')
 		RETURNING id

@@ -81,7 +81,7 @@ func setupRateLimitedChannel(t *testing.T) (ctx context.Context, es *EmailSchedu
 	if err != nil {
 		t.Fatalf("marshal channel config: %v", err)
 	}
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Flooded channel', 'email', 'inbound', 'enabled', ?)
 		RETURNING id

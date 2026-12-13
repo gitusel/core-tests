@@ -14,10 +14,10 @@ func TestCompareAndSwapRowCustomFieldsPreservesConcurrentEdit(t *testing.T) {
 	db := tdb.GetDatabase()
 
 	var workspaceID, itemID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('CFV CAS', 'CAS') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('CFV CAS', 'CAS') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO items (workspace_id, workspace_item_number, title, description, frac_index, custom_field_values)
 		VALUES (?, 1, 'Concurrent cleanup', '', 'a', '{"91":"remove","7":"old"}') RETURNING id
 	`, workspaceID).Scan(&itemID); err != nil {

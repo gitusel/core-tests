@@ -48,7 +48,7 @@ func newPagePermTestEnv(t *testing.T) *pagePermTestEnv {
 	users := map[string]int{}
 	for _, name := range []string{"alice", "bob", "carol", "phantom"} {
 		var id int
-		if err := db.QueryRow(
+		if err := db.QueryRowWrite(
 			`INSERT INTO users (email, username, first_name, last_name, password_hash, is_active)
 			 VALUES (?, ?, ?, ?, 'h', TRUE) RETURNING id`,
 			name+"@x", name, name, name,
@@ -169,7 +169,7 @@ func TestPagePermission_OwnedAgentUsesOwnerACLPrincipal(t *testing.T) {
 	}
 
 	var agentID int
-	if err := env.db.QueryRow(
+	if err := env.db.QueryRowWrite(
 		`INSERT INTO users (email, username, first_name, last_name, is_active, is_agent, agent_owner_user_id, password_hash)
 		 VALUES ('alice-agent@x', 'alice-agent', 'Alice', 'Agent', TRUE, TRUE, ?, NULL) RETURNING id`,
 		env.users["alice"],
@@ -229,7 +229,7 @@ func TestPagePermission_InactiveGroupGrantDoesNotMatch(t *testing.T) {
 
 	// Create an ACTIVE group, add alice, grant the group view on the page.
 	var groupID int
-	if err := env.db.QueryRow(
+	if err := env.db.QueryRowWrite(
 		`INSERT INTO groups (name, is_active, created_by) VALUES ('eng', TRUE, ?) RETURNING id`,
 		env.users["bob"],
 	).Scan(&groupID); err != nil {
@@ -279,7 +279,7 @@ func TestPagePermission_RoleGrantViaGroupMatches(t *testing.T) {
 	// workspace role. carol now reaches the Viewer role via the group
 	// rather than via user_workspace_roles.
 	var groupID int
-	if err := env.db.QueryRow(
+	if err := env.db.QueryRowWrite(
 		`INSERT INTO groups (name, is_active, created_by) VALUES ('docs', TRUE, ?) RETURNING id`,
 		env.users["bob"],
 	).Scan(&groupID); err != nil {

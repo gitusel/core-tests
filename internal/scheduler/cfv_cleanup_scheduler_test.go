@@ -26,11 +26,11 @@ func TestFieldScrubRemovesDeletedFieldFromItemsAndAssets(t *testing.T) {
 		{`INSERT INTO workspaces (name, key) VALUES ('Cleanup', 'CLN') RETURNING id`, &workspaceID},
 		{`INSERT INTO asset_management_sets (name) VALUES ('Cleanup assets') RETURNING id`, &assetSetID},
 	} {
-		if err := db.QueryRow(fixture.query).Scan(fixture.dest); err != nil {
+		if err := db.QueryRowWrite(fixture.query).Scan(fixture.dest); err != nil {
 			t.Fatalf("seed cleanup fixture: %v", err)
 		}
 	}
-	if err := db.QueryRow(`INSERT INTO asset_types (set_id, name) VALUES (?, 'Server') RETURNING id`, assetSetID).Scan(&assetTypeID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO asset_types (set_id, name) VALUES (?, 'Server') RETURNING id`, assetSetID).Scan(&assetTypeID); err != nil {
 		t.Fatalf("insert asset type: %v", err)
 	}
 	createdItemID, err := services.CreateItem(db, services.ItemCreationParams{
@@ -42,13 +42,13 @@ func TestFieldScrubRemovesDeletedFieldFromItemsAndAssets(t *testing.T) {
 		t.Fatalf("create item: %v", err)
 	}
 	itemID = int(createdItemID)
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO assets (set_id, asset_type_id, title, custom_field_values)
 		VALUES (?, ?, 'Cleanup asset', '{"91":"remove","7":"keep"}') RETURNING id
 	`, assetSetID, assetTypeID).Scan(&assetID); err != nil {
 		t.Fatalf("insert asset: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO assets (set_id, asset_type_id, title, custom_field_values)
 		VALUES (?, ?, 'Cleanup empty asset', '{"91":"remove"}') RETURNING id
 	`, assetSetID, assetTypeID).Scan(&emptyAssetID); err != nil {
@@ -141,7 +141,7 @@ func TestCleanupJobRetriesAndSurfacesPermanentFailure(t *testing.T) {
 	db := tdb.GetDatabase()
 
 	var jobID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO pending_custom_field_cleanups (field_id, job_type, status)
 		VALUES (91, 'unsupported_job', 'pending') RETURNING id
 	`).Scan(&jobID); err != nil {

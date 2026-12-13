@@ -52,7 +52,7 @@ func insertCleanupItem(t *testing.T, db database.Database, customerID *int64) in
 	rank := fmt.Sprintf("t-%d", itemNumber)
 	if customerID != nil {
 		var id int64
-		if err := db.QueryRowContext(ctx,
+		if err := db.QueryRowWriteContext(ctx,
 			`INSERT INTO items (workspace_id, workspace_item_number, title, creator_portal_customer_id, frac_index) VALUES (?, ?, 'ticket', ?, ?) RETURNING id`,
 			workspaceID, itemNumber, *customerID, rank,
 		).Scan(&id); err != nil {
@@ -61,7 +61,7 @@ func insertCleanupItem(t *testing.T, db database.Database, customerID *int64) in
 		return id
 	}
 	var id int64
-	if err := db.QueryRowContext(ctx,
+	if err := db.QueryRowWriteContext(ctx,
 		`INSERT INTO items (workspace_id, workspace_item_number, title, frac_index) VALUES (?, ?, 'ticket', ?) RETURNING id`,
 		workspaceID, itemNumber, rank,
 	).Scan(&id); err != nil {
@@ -96,7 +96,7 @@ func TestCleanupSkipsNewlyTicketedCustomers(t *testing.T) {
 	insertCustomer := func(email string) int64 {
 		t.Helper()
 		var id int64
-		if err := db.QueryRowContext(ctx,
+		if err := db.QueryRowWriteContext(ctx,
 			`INSERT INTO portal_customers (name, email, created_via, created_at) VALUES (?, ?, ?, ?) RETURNING id`,
 			"Raced "+email, email, models.CustomerCreatedViaEmailIntake, old,
 		).Scan(&id); err != nil {
@@ -189,7 +189,7 @@ func TestExplicitErasureStillCoversTicketHolders(t *testing.T) {
 
 	ctx := context.Background()
 	var customerID int64
-	if err := db.QueryRowContext(ctx,
+	if err := db.QueryRowWriteContext(ctx,
 		`INSERT INTO portal_customers (name, email, created_via) VALUES ('DSAR Subject', 'dsar-ticketed@test.local', ?) RETURNING id`,
 		models.CustomerCreatedViaEmailIntake,
 	).Scan(&customerID); err != nil {

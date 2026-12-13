@@ -68,11 +68,11 @@ func TestRecalculatingJobsAreScopedToItemAndWorkspace(t *testing.T) {
 	fixture.observe(t, fixture.createdFact())
 
 	var otherWorkspaceID int
-	if err := fixture.db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Other SLA', 'OSLA') RETURNING id`).Scan(&otherWorkspaceID); err != nil {
+	if err := fixture.db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Other SLA', 'OSLA') RETURNING id`).Scan(&otherWorkspaceID); err != nil {
 		t.Fatalf("insert other workspace: %v", err)
 	}
 	var otherMetricID int
-	if err := fixture.db.QueryRow(`INSERT INTO sla_metrics (workspace_id, name, is_active) VALUES (?, 'Other metric', true) RETURNING id`, otherWorkspaceID).Scan(&otherMetricID); err != nil {
+	if err := fixture.db.QueryRowWrite(`INSERT INTO sla_metrics (workspace_id, name, is_active) VALUES (?, 'Other metric', true) RETURNING id`, otherWorkspaceID).Scan(&otherMetricID); err != nil {
 		t.Fatalf("insert other metric: %v", err)
 	}
 	if _, err := fixture.db.Exec(`INSERT INTO sla_jobs (kind, metric_id, due_at, state) VALUES ('recalc_metric', ?, CURRENT_TIMESTAMP, 'pending')`, otherMetricID); err != nil {

@@ -262,7 +262,7 @@ func TestItemWorkspaceMoveRejectsPendingApproval(t *testing.T) {
 	}
 
 	var destinationWorkspaceID int
-	if err := env.db.QueryRow(`INSERT INTO workspaces (name, key, active) VALUES ('Destination', 'DST', true) RETURNING id`).Scan(&destinationWorkspaceID); err != nil {
+	if err := env.db.QueryRowWrite(`INSERT INTO workspaces (name, key, active) VALUES ('Destination', 'DST', true) RETURNING id`).Scan(&destinationWorkspaceID); err != nil {
 		t.Fatalf("create destination workspace: %v", err)
 	}
 	if _, err := env.db.Exec(`INSERT INTO workspace_configuration_sets (workspace_id, configuration_set_id) VALUES (?, ?)`, destinationWorkspaceID, env.configurationSetID); err != nil {
@@ -302,11 +302,11 @@ func TestItemWorkspaceMoveRejectsConditionGatedStatus(t *testing.T) {
 		t.Fatalf("normalize status descriptions: %v", err)
 	}
 	var destinationWorkspaceID int
-	if err := env.db.QueryRow(`INSERT INTO workspaces (name, key, active) VALUES ('Condition destination', 'COND', true) RETURNING id`).Scan(&destinationWorkspaceID); err != nil {
+	if err := env.db.QueryRowWrite(`INSERT INTO workspaces (name, key, active) VALUES ('Condition destination', 'COND', true) RETURNING id`).Scan(&destinationWorkspaceID); err != nil {
 		t.Fatalf("create destination workspace: %v", err)
 	}
 	var conditionSetID int
-	if err := env.db.QueryRow(`INSERT INTO condition_sets (name, workflow_id) VALUES ('Move conditions', ?) RETURNING id`, env.workflowID).Scan(&conditionSetID); err != nil {
+	if err := env.db.QueryRowWrite(`INSERT INTO condition_sets (name, workflow_id) VALUES ('Move conditions', ?) RETURNING id`, env.workflowID).Scan(&conditionSetID); err != nil {
 		t.Fatalf("create condition set: %v", err)
 	}
 	if _, err := env.db.Exec(`UPDATE configuration_sets SET condition_set_id = ? WHERE id = ?`, conditionSetID, env.configurationSetID); err != nil {
@@ -316,7 +316,7 @@ func TestItemWorkspaceMoveRejectsConditionGatedStatus(t *testing.T) {
 		t.Fatalf("attach destination config set: %v", err)
 	}
 	var conditionTransitionID int
-	if err := env.db.QueryRow(`INSERT INTO condition_set_transitions (condition_set_id, transition_id) VALUES (?, ?) RETURNING id`, conditionSetID, env.transitionReviewToApproved).Scan(&conditionTransitionID); err != nil {
+	if err := env.db.QueryRowWrite(`INSERT INTO condition_set_transitions (condition_set_id, transition_id) VALUES (?, ?) RETURNING id`, conditionSetID, env.transitionReviewToApproved).Scan(&conditionTransitionID); err != nil {
 		t.Fatalf("create condition transition: %v", err)
 	}
 	if _, err := env.db.Exec(`INSERT INTO conditions (condition_set_transition_id, condition_type, config) VALUES (?, 'field_value', '{}')`, conditionTransitionID); err != nil {

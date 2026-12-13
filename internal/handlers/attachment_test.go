@@ -137,7 +137,7 @@ func insertAttachment(t *testing.T, db database.Database, entityType string, ite
 	// thumbnail_path defaults to '' (not NULL) because the Thumbnail handler
 	// scans it into a plain string; the production schema follows the same
 	// convention via the upload path always providing a value.
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO attachments (item_id, entity_type, filename, original_filename, file_path, mime_type, file_size, uploaded_by, thumbnail_path)
 		VALUES (?, ?, 'f.bin', 'f.bin', '/tmp/windshift-test-attachments/f.bin', 'application/octet-stream', 0, ?, '')
 		RETURNING id

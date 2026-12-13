@@ -48,7 +48,7 @@ func newWebhookSecurityTestDB(t *testing.T) database.Database {
 func insertWebhookChannel(t *testing.T, db database.Database, config string) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('hook', 'webhook', 'outbound', 'enabled', ?) RETURNING id
 	`, config).Scan(&id); err != nil {

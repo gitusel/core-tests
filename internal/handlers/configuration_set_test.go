@@ -361,13 +361,13 @@ func TestConfigurationSetHandler_Update_PreservesOmittedConditionAndApprovalSets
 	workspaceID := createTestWorkspace(t, tdb, "Preservation Workspace", "PRSV")
 
 	var conditionSetID, approvalSetID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO condition_sets (name, workflow_id)
 		VALUES ('Preserved Conditions', ?) RETURNING id
 	`, workflowID).Scan(&conditionSetID); err != nil {
 		t.Fatalf("create condition set: %v", err)
 	}
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO approval_sets (name, workflow_id)
 		VALUES ('Preserved Approvals', ?) RETURNING id
 	`, workflowID).Scan(&approvalSetID); err != nil {
@@ -565,7 +565,7 @@ func TestConfigurationSetHandler_TransactionRollback(t *testing.T) {
 // Helper function to create a custom field definition for testing
 func createTestCustomField(t *testing.T, tdb *testutils.TestDB, name, fieldType string) int {
 	var id int64
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO custom_field_definitions (name, field_type, description, required, created_at, updated_at)
 		VALUES (?, ?, 'Test field', false, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id
 	`, name, fieldType).Scan(&id); err != nil {

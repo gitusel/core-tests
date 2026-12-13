@@ -22,7 +22,7 @@ func newSCIMRepoForCascade(t *testing.T) (*SCIMRepository, *testutils.TestDB) {
 func insertCascadeUser(t *testing.T, db database.Database, email string, scimManaged bool) int {
 	t.Helper()
 	var id int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active, scim_managed)
 		VALUES (?, ?, 'Cascade', 'Owner', true, ?) RETURNING id
 	`, email, email[:len(email)-len("@example.test")], scimManaged).Scan(&id)
@@ -35,7 +35,7 @@ func insertCascadeUser(t *testing.T, db database.Database, email string, scimMan
 func insertCascadeAgent(t *testing.T, db database.Database, ownerID int, active bool) int {
 	t.Helper()
 	var id int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active, is_agent, agent_owner_user_id)
 		VALUES (?, ?, 'Cascade', 'Agent', ?, true, ?) RETURNING id
 	`, "agent@example.test", "agent", active, ownerID).Scan(&id)
@@ -48,7 +48,7 @@ func insertCascadeAgent(t *testing.T, db database.Database, ownerID int, active 
 func insertCascadeToken(t *testing.T, db database.Database, userID int, hash string) int {
 	t.Helper()
 	var id int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO api_tokens (user_id, name, token_hash, token_prefix, permissions)
 		VALUES (?, ?, ?, 'crw_', '["read"]') RETURNING id
 	`, userID, "tok-"+hash, hash).Scan(&id)

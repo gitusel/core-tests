@@ -26,16 +26,16 @@ func newCannedResponseFixture(t *testing.T) *cannedResponseFixture {
 	db := tdb.GetDatabase()
 
 	var userID int
-	if err := db.QueryRow(`INSERT INTO users (email, username, first_name, last_name) VALUES ('agent@test.local', 'agent', 'Ann', 'Agent') RETURNING id`).Scan(&userID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO users (email, username, first_name, last_name) VALUES ('agent@test.local', 'agent', 'Ann', 'Agent') RETURNING id`).Scan(&userID); err != nil {
 		t.Fatalf("insert user: %v", err)
 	}
 
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Canned WS', 'CANNED') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Canned WS', 'CANNED') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	var itemID int
-	if err := db.QueryRow(`INSERT INTO items (workspace_id, workspace_item_number, title, frac_index, creator_id) VALUES (?, 3, 'Printer on fire', ?, ?) RETURNING id`,
+	if err := db.QueryRowWrite(`INSERT INTO items (workspace_id, workspace_item_number, title, frac_index, creator_id) VALUES (?, 3, 'Printer on fire', ?, ?) RETURNING id`,
 		workspaceID, testutils.NextTestFracIndex(), userID).Scan(&itemID); err != nil {
 		t.Fatalf("insert item: %v", err)
 	}
@@ -92,7 +92,7 @@ func TestCannedResponseWorkspaceIsolation(t *testing.T) {
 	}
 
 	var otherWorkspaceID int
-	if err := f.db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Other WS', 'OTHER') RETURNING id`).Scan(&otherWorkspaceID); err != nil {
+	if err := f.db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Other WS', 'OTHER') RETURNING id`).Scan(&otherWorkspaceID); err != nil {
 		t.Fatalf("insert other workspace: %v", err)
 	}
 	if _, err := f.service.Get(otherWorkspaceID, created.ID); err != ErrCannedResponseWorkspaceWrong {

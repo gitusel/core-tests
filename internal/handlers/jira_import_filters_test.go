@@ -61,7 +61,7 @@ func newJiraFilterScopeHandler(t *testing.T) (*JiraImportHandler, database.Datab
 func createFilterScopeWorkspace(t *testing.T, db database.Database, name, key string) int {
 	t.Helper()
 	var id int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key, active) VALUES (?, ?, true) RETURNING id`, name, key).Scan(&id); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key, active) VALUES (?, ?, true) RETURNING id`, name, key).Scan(&id); err != nil {
 		t.Fatalf("create workspace %s: %v", key, err)
 	}
 	return id

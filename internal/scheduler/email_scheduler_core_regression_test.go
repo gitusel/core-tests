@@ -39,7 +39,7 @@ func TestEmailProcessingLeasePreventsOverlappingPolls(t *testing.T) {
 		t.Fatalf("Initialize: %v", err)
 	}
 	var channelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction)
 		VALUES ('Inbound', 'email', 'inbound') RETURNING id
 	`).Scan(&channelID); err != nil {
@@ -90,7 +90,7 @@ func TestEmptyPollPersistsChangedUIDValidity(t *testing.T) {
 	}
 
 	var channelID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction)
 		VALUES ('Inbound', 'email', 'inbound') RETURNING id
 	`).Scan(&channelID); err != nil {

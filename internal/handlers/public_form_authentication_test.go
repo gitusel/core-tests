@@ -51,7 +51,7 @@ func TestAuthenticatedPublicFormAcceptsInternalAndPortalIdentities(t *testing.T)
 	}
 
 	var userID int
-	if err := fixture.db.QueryRow(`
+	if err := fixture.db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, is_active)
 		VALUES ('form-user@example.test', 'form-user', 'Form', 'User', true) RETURNING id
 	`).Scan(&userID); err != nil {
@@ -70,7 +70,7 @@ func TestAuthenticatedPublicFormAcceptsInternalAndPortalIdentities(t *testing.T)
 	}
 
 	var customerID int
-	if err := fixture.db.QueryRow(`
+	if err := fixture.db.QueryRowWrite(`
 		INSERT INTO portal_customers (email, name)
 		VALUES ('form-customer@example.test', 'Form Customer') RETURNING id
 	`).Scan(&customerID); err != nil {

@@ -195,7 +195,7 @@ func TestLeaveHandler_Create_InactiveSubstituteMatchesUnknownUser(t *testing.T) 
 	handler := createLeaveHandler(t, tdb)
 
 	var inactiveUserID int
-	if err := tdb.QueryRow(`
+	if err := tdb.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name, password_hash, is_active)
 		VALUES ('inactive-substitute@example.com', 'inactive-substitute', 'Inactive', 'Substitute', 'hash', false)
 		RETURNING id

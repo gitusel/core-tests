@@ -30,14 +30,14 @@ func TestActionParentReach(t *testing.T) {
 	db := tdb.GetDatabase()
 
 	var completedCategoryID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO status_categories (name, color, is_default, is_completed)
 		VALUES ('Done Parent Reach', '#22c55e', false, true) RETURNING id
 	`).Scan(&completedCategoryID); err != nil {
 		t.Fatalf("seed completed category: %v", err)
 	}
 	var completedStatusID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO statuses (name, category_id, is_default)
 		VALUES ('Closed (parent reach)', ?, false) RETURNING id
 	`, completedCategoryID).Scan(&completedStatusID); err != nil {
@@ -164,13 +164,13 @@ func TestActionConditionMilestoneField(t *testing.T) {
 		t.Fatalf("create item: %v", err)
 	}
 	var milestoneA, milestoneB int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO milestones (workspace_id, name, status, is_global)
 		VALUES (?, 'Milestone A', 'active', false) RETURNING id
 	`, data.WorkspaceID).Scan(&milestoneA); err != nil {
 		t.Fatalf("seed milestone: %v", err)
 	}
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO milestones (workspace_id, name, status, is_global)
 		VALUES (?, 'Milestone B', 'active', false) RETURNING id
 	`, data.WorkspaceID).Scan(&milestoneB); err != nil {
@@ -257,14 +257,14 @@ func TestTransitionParentWhenChildrenDoneTemplate(t *testing.T) {
 	db := tdb.GetDatabase()
 
 	var completedCategoryID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO status_categories (name, color, is_default, is_completed)
 		VALUES ('Done Template', '#22c55e', false, true) RETURNING id
 	`).Scan(&completedCategoryID); err != nil {
 		t.Fatalf("seed completed category: %v", err)
 	}
 	var doneStatusID int
-	if err := db.QueryRow(`
+	if err := db.QueryRowWrite(`
 		INSERT INTO statuses (name, category_id, is_default)
 		VALUES ('Done (template)', ?, false) RETURNING id
 	`, completedCategoryID).Scan(&doneStatusID); err != nil {

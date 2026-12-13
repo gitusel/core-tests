@@ -111,7 +111,7 @@ func newHardeningFixture(t *testing.T, importExisting bool, disposition string) 
 		t.Fatalf("marshal channel config: %v", err)
 	}
 	var channelID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES ('Hardening', 'email', 'inbound', 'enabled', ?)
 		RETURNING id
@@ -119,7 +119,7 @@ func newHardeningFixture(t *testing.T, importExisting bool, disposition string) 
 		t.Fatalf("insert channel: %v", err)
 	}
 	var intakeID int
-	if err := db.QueryRowContext(ctx, `
+	if err := db.QueryRowWriteContext(ctx, `
 		INSERT INTO intakes (
 			mailbox_id, folder, workspace_id, item_type_id, processing_disposition,
 			import_existing_mail, status
@@ -319,7 +319,7 @@ func TestEmailSchedulerPollsMailboxesConcurrently(t *testing.T) {
 	}
 	insertChannel := func(name string) int {
 		var id int
-		if err := db.QueryRowContext(ctx, `
+		if err := db.QueryRowWriteContext(ctx, `
 			INSERT INTO channels (name, type, direction, status, config)
 			VALUES (?, 'email', 'inbound', 'enabled', ?) RETURNING id
 		`, name, string(configJSON)).Scan(&id); err != nil {

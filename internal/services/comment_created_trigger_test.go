@@ -26,15 +26,15 @@ func newCommentTriggerFixture(t *testing.T) *commentTriggerFixture {
 	db := tdb.GetDatabase()
 
 	var userID int
-	if err := db.QueryRow(`INSERT INTO users (email, username, first_name, last_name) VALUES ('trigger@test.local', 'trigger-agent', 'T', 'Agent') RETURNING id`).Scan(&userID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO users (email, username, first_name, last_name) VALUES ('trigger@test.local', 'trigger-agent', 'T', 'Agent') RETURNING id`).Scan(&userID); err != nil {
 		t.Fatalf("insert user: %v", err)
 	}
 	var workspaceID int
-	if err := db.QueryRow(`INSERT INTO workspaces (name, key) VALUES ('Trigger WS', 'TRIG') RETURNING id`).Scan(&workspaceID); err != nil {
+	if err := db.QueryRowWrite(`INSERT INTO workspaces (name, key) VALUES ('Trigger WS', 'TRIG') RETURNING id`).Scan(&workspaceID); err != nil {
 		t.Fatalf("insert workspace: %v", err)
 	}
 	var itemID int
-	if err := db.QueryRow(`INSERT INTO items (workspace_id, workspace_item_number, title, description, frac_index, creator_id) VALUES (?, 9, 'Triggered ticket', 'd', ?, ?) RETURNING id`,
+	if err := db.QueryRowWrite(`INSERT INTO items (workspace_id, workspace_item_number, title, description, frac_index, creator_id) VALUES (?, 9, 'Triggered ticket', 'd', ?, ?) RETURNING id`,
 		workspaceID, testutils.NextTestFracIndex(), userID).Scan(&itemID); err != nil {
 		t.Fatalf("insert item: %v", err)
 	}
@@ -81,7 +81,7 @@ func TestCommentCreateEmitsAutomationEventForCustomerAndPrivacy(t *testing.T) {
 	f := newCommentTriggerFixture(t)
 
 	var customerID int
-	if err := f.db.QueryRow(`INSERT INTO portal_customers (email, name) VALUES ('cust@example.test', 'Pat Customer') RETURNING id`).Scan(&customerID); err != nil {
+	if err := f.db.QueryRowWrite(`INSERT INTO portal_customers (email, name) VALUES ('cust@example.test', 'Pat Customer') RETURNING id`).Scan(&customerID); err != nil {
 		t.Fatalf("insert portal customer: %v", err)
 	}
 

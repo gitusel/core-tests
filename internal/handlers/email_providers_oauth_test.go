@@ -39,7 +39,7 @@ func newEmailProviderTestHandler(t *testing.T) (*EmailProviderHandler, database.
 func seedEmailProvider(t *testing.T, db database.Database, slug, providerType string, enabled bool) int {
 	t.Helper()
 	var id int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO email_providers
 		    (name, slug, type, is_enabled, oauth_client_id, oauth_client_secret_encrypted, oauth_scopes, oauth_tenant_id)
 		VALUES (?, ?, ?, ?, 'client-abc', 'legacy-test-secret', 'https://outlook.office365.com/IMAP.AccessAsUser.All offline_access', 'common')
@@ -59,7 +59,7 @@ func seedEmailChannel(t *testing.T, db database.Database, name string, managerID
 func seedEmailChannelConfig(t *testing.T, db database.Database, name, config string, managerID int) int {
 	t.Helper()
 	var id int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO channels (name, type, direction, status, config)
 		VALUES (?, 'email', 'inbound', 'enabled', ?)
 		RETURNING id
@@ -81,7 +81,7 @@ func seedEmailChannelConfig(t *testing.T, db database.Database, name, config str
 func seedEmailTestUser(t *testing.T, db database.Database, username string) int {
 	t.Helper()
 	var id int
-	err := db.QueryRow(`
+	err := db.QueryRowWrite(`
 		INSERT INTO users (email, username, first_name, last_name)
 		VALUES (?, ?, 'OAuth', 'Tester')
 		RETURNING id
