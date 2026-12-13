@@ -52,9 +52,9 @@ func teamsWebhookRig(t *testing.T) (*WebhookHandler, *testutils.TestDB, int, tes
 func postTeamsWebhook(t *testing.T, h *WebhookHandler, channelID int, secret, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /api/teams/webhook/{channelId}", h.HandleTeamsWebhook)
+	mux.HandleFunc("POST /api/teams-webhook/{channelId}", h.HandleTeamsWebhook)
 
-	req := httptest.NewRequest(http.MethodPost, "/api/teams/webhook/"+strconv.Itoa(channelID), strings.NewReader(body))
+	req := httptest.NewRequest(http.MethodPost, "/api/teams-webhook/"+strconv.Itoa(channelID), strings.NewReader(body))
 	if secret != "" {
 		req.Header.Set("X-Windshift-Teams-Secret", secret)
 	}
@@ -197,8 +197,8 @@ func TestTeamsWebhookAcceptsBasicAuth(t *testing.T) {
 	body := `{"messages":[{"id":"basic-1","body":"<p>via basic</p>","author":"Ada"}]}`
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /api/teams/webhook/{channelId}", h.HandleTeamsWebhook)
-	req := httptest.NewRequest(http.MethodPost, "/api/teams/webhook/"+strconv.Itoa(channelID), strings.NewReader(body))
+	mux.HandleFunc("POST /api/teams-webhook/{channelId}", h.HandleTeamsWebhook)
+	req := httptest.NewRequest(http.MethodPost, "/api/teams-webhook/"+strconv.Itoa(channelID), strings.NewReader(body))
 	req.SetBasicAuth("teams", "s3cret")
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
