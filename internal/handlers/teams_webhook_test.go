@@ -129,7 +129,7 @@ func TestTeamsWebhookCreatesTicketAndComment(t *testing.T) {
 	var commentCount int
 	if err := tdb.QueryRow(`
 		SELECT COUNT(*) FROM comments
-		WHERE item_id = (SELECT ticket_id FROM teams_ticket_mapping WHERE teams_message_id = 'm1')`).Scan(&commentCount); err != nil {
+		WHERE item_id = (SELECT ticket_id FROM teams_ticket_mapping WHERE message_id = 'm1')`).Scan(&commentCount); err != nil {
 		t.Fatalf("count comments: %v", err)
 	}
 	if commentCount != 1 {

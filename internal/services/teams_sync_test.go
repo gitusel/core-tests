@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"windshift/internal/models"
+	"windshift/internal/repository"
 	"windshift/internal/teams"
 	"windshift/internal/testutils"
 )
@@ -111,6 +112,7 @@ func newTeamsSyncForTest(t *testing.T) (*TeamsSyncService, *testutils.TestDB, *f
 	svc := NewTeamsSyncService(tdb.DB, provider)
 
 	channelID := seedTeamsChannel(t, tdb, data.WorkspaceID, models.ChannelConfig{
+		GraphTenantID:    "tenant-1",
 		TeamsTeamID:      "team-1",
 		TeamsChannelID:   "19:chan@thread.tacv2",
 		TeamsWorkspaceID: data.WorkspaceID,
@@ -152,8 +154,9 @@ func TestTeamsRootPostOpensTicket(t *testing.T) {
 
 	var mappedTicket int
 	var isRoot bool
-	if err := tdb.QueryRow(`SELECT ticket_id, is_root FROM teams_ticket_mapping WHERE teams_message_id = ?`,
-		"teams-root-1").Scan(&mappedTicket, &isRoot); err != nil {
+	if err := tdb.QueryRow(`SELECT ticket_id, is_root FROM teams_ticket_mapping
+		WHERE tenant_id = 'tenant-1' AND group_id = 'team-1' AND channel_graph_id = '19:chan@thread.tacv2'
+		  AND root_message_id = 'teams-root-1' AND message_id = 'teams-root-1'`).Scan(&mappedTicket, &isRoot); err != nil {
 		t.Fatalf("mapping row missing: %v", err)
 	}
 	if !isRoot {
@@ -249,7 +252,7 @@ func TestTeamsOwnPostIsNotReingested(t *testing.T) {
 	if commentCount != 0 {
 		t.Fatalf("got %d comments, want 0: the integration's own post must not be re-ingested", commentCount)
 	}
-	if _, exists, _ := svc.repo.GetTicketID("echo"); exists {
+	if _, exists, _ := svc.repo.GetTicketID(repository.TeamsThread{TenantID: "tenant-1", GroupID: "team-1", ChannelGraphID: "19:chan@thread.tacv2", RootMessageID: "echo", MessageID: "echo"}); exists {
 		t.Error("echo message was mapped; it should have been dropped before mapping")
 	}
 
@@ -284,7 +287,7 @@ func TestTeamsOrphanReplyOpensTicket(t *testing.T) {
 		t.Fatalf("got %d tickets, want 1", itemCount)
 	}
 	var isRoot bool
-	if err := tdb.QueryRow(`SELECT is_root FROM teams_ticket_mapping WHERE teams_message_id = 'orphan'`).Scan(&isRoot); err != nil {
+	if err := tdb.QueryRow(`SELECT is_root FROM teams_ticket_mapping WHERE message_id = 'orphan'`).Scan(&isRoot); err != nil {
 		t.Fatalf("mapping missing: %v", err)
 	}
 	if !isRoot {
@@ -378,7 +381,7 @@ func TestTeamsChannelWithoutWorkspaceDropsNothing(t *testing.T) {
 		t.Fatalf("err = %v, want a missing-workspace failure", err)
 	}
 	var mapped int
-	if err := tdb.QueryRow(`SELECT COUNT(*) FROM teams_ticket_mapping WHERE teams_message_id = 'nowhere'`).Scan(&mapped); err != nil {
+	if err := tdb.QueryRow(`SELECT COUNT(*) FROM teams_ticket_mapping WHERE message_id = 'nowhere'`).Scan(&mapped); err != nil {
 		t.Fatalf("count mappings: %v", err)
 	}
 	if mapped != 0 {
@@ -464,8 +467,8 @@ func TestTeamsNilProviderFailsLoudly(t *testing.T) {
 func mustTicketID(t *testing.T, tdb *testutils.TestDB, teamsMessageID string) int {
 	t.Helper()
 	var ticketID int
-	if err := tdb.QueryRow(`SELECT ticket_id FROM teams_ticket_mapping WHERE teams_message_id = ?`,
-		teamsMessageID).Scan(&ticketID); err != nil {
+	if err := tdb.QueryRow(`SELECT ticket_id FROM teams_ticket_mapping
+		WHERE message_id = ? AND is_root = true`, teamsMessageID).Scan(&ticketID); err != nil {
 		t.Fatalf("lookup ticket for %s: %v", teamsMessageID, err)
 	}
 	return ticketID
