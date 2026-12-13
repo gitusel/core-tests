@@ -595,6 +595,8 @@ func TestCompactCatalogContainsExactlyRetainedMigrations(t *testing.T) {
 		"20261209_e2b_pending_delete",
 		"20261210_e2b_run_token",
 		"20261211_e2b_creation_id",
+		"20270101_saved_time_reports",
+		"20261213_theme_colors_favicon",
 	}
 
 	// A fork may carry migrations that upstream has not merged yet. They must
