@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -68,6 +69,7 @@ func (f *fakeTeamsSource) posts() []fakeTeamsPost {
 // fakeTeamsProvider hands out one fake source and records the config it was
 // asked to open, so a test can prove the channel row's credentials were used.
 type fakeTeamsProvider struct {
+	mu         sync.Mutex
 	source     *fakeTeamsSource
 	openedWith models.ChannelConfig
 	openedRef  teams.ChannelRef
@@ -78,6 +80,8 @@ func (p *fakeTeamsProvider) OpenChannel(_ context.Context, cfg *models.ChannelCo
 	if p.openErr != nil {
 		return nil, p.openErr
 	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	if cfg != nil {
 		p.openedWith = *cfg
 	}
@@ -322,13 +326,18 @@ func TestTeamsCommentMirrorsForEveryAuthor(t *testing.T) {
 			strings.ToLower(name), strings.ToLower(name)+"@example.com", name)] = name
 	}
 
+	userBody := make(map[int]string, len(users))
+	for id := range users {
+		userBody[id] = "note from user " + strconv.Itoa(id)
+	}
+
 	var wg sync.WaitGroup
 	errs := make(chan error, len(users))
 	for id := range users {
 		wg.Add(1)
 		go func(authorID int) {
 			defer wg.Done()
-			errs <- svc.PostComment(ctx, ticketID, authorID, "note from user")
+			errs <- svc.PostComment(ctx, ticketID, authorID, userBody[authorID])
 		}(id)
 	}
 	wg.Wait()
@@ -343,10 +352,14 @@ func TestTeamsCommentMirrorsForEveryAuthor(t *testing.T) {
 	if len(posts) != len(users) {
 		t.Fatalf("got %d Teams posts, want one per user (%d)", len(posts), len(users))
 	}
+	bodyByName := make(map[string]string, len(users))
+	for id, name := range users {
+		bodyByName[name] = userBody[id]
+	}
 	for _, name := range users {
 		found := false
 		for _, post := range posts {
-			if strings.Contains(post.BodyHTML, name+" ") && post.ReplyToID == "multi-root" {
+			if strings.Contains(post.BodyHTML, name+" ") && post.ReplyToID == "multi-root" && strings.Contains(post.BodyHTML, bodyByName[name]) {
 				found = true
 				break
 			}
