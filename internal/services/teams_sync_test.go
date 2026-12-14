@@ -298,6 +298,65 @@ func TestTeamsOrphanReplyOpensTicket(t *testing.T) {
 // TestTeamsCommentMirrorsIntoThread pins the outbound direction: a Windshift
 // comment on a Teams-originated ticket is posted as a reply to the thread root
 // with the loop tag, and a comment on any other ticket posts nothing.
+// TestTeamsCommentMirrorsForEveryAuthor pins the multi-user case: several
+// users commenting on one Teams-origin ticket each produce their own Teams
+// reply, attributed to that author, and none is dropped or merged.
+func TestTeamsCommentMirrorsForEveryAuthor(t *testing.T) {
+	svc, tdb, provider, channelID, _ := newTeamsSyncForTest(t)
+	ctx := context.Background()
+
+	if err := svc.ProcessMessage(ctx, channelID, teams.Message{
+		Ref: "multi-root", BodyHTML: "<p>multi</p>", Author: "Ada",
+	}); err != nil {
+		t.Fatalf("root: %v", err)
+	}
+	ticketID := mustTicketID(t, tdb, "multi-root")
+	if _, err := tdb.ExecWrite(`UPDATE channels SET direction = 'both' WHERE id = ?`, channelID); err != nil {
+		t.Fatalf("update channel: %v", err)
+	}
+
+	users := make(map[int]string)
+	for _, name := range []string{"Ada", "Bob", "Cleo", "Dan"} {
+		users[testutils.InsertID(t, tdb.DB,
+			`INSERT INTO users (username, email, first_name, last_name, password_hash) VALUES (?, ?, ?, 'User', 'x')`,
+			strings.ToLower(name), strings.ToLower(name)+"@example.com", name)] = name
+	}
+
+	var wg sync.WaitGroup
+	errs := make(chan error, len(users))
+	for id := range users {
+		wg.Add(1)
+		go func(authorID int) {
+			defer wg.Done()
+			errs <- svc.PostComment(ctx, ticketID, authorID, "note from user")
+		}(id)
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		if err != nil {
+			t.Fatalf("PostComment: %v", err)
+		}
+	}
+
+	posts := provider.source.posts()
+	if len(posts) != len(users) {
+		t.Fatalf("got %d Teams posts, want one per user (%d)", len(posts), len(users))
+	}
+	for _, name := range users {
+		found := false
+		for _, post := range posts {
+			if strings.Contains(post.BodyHTML, name+" ") && post.ReplyToID == "multi-root" {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("no Teams reply attributed to %s; posts = %+v", name, posts)
+		}
+	}
+}
+
 func TestTeamsCommentMirrorsIntoThread(t *testing.T) {
 	svc, tdb, provider, channelID, data := newTeamsSyncForTest(t)
 	ctx := context.Background()
