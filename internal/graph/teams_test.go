@@ -290,3 +290,71 @@ func TestTeamsSourceFetchSurfacesGraphErrors(t *testing.T) {
 		t.Errorf("batch = %+v, want empty alongside the error", batch)
 	}
 }
+
+// TestTeamsSourceOrdersWithinTheSameSecond pins that ordering compares parsed
+// times, not strings: "10:00:00Z" is later than "10:00:00.395Z", so a reply with
+// fractional seconds must not sort ahead of its root and open an orphan ticket.
+func TestTeamsSourceOrdersWithinTheSameSecond(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if strings.HasSuffix(r.URL.Path, "/replies") {
+			if strings.HasSuffix(r.URL.Path, "/root-1/replies") {
+				_, _ = io.WriteString(w, `{"value":[{"id":"reply-1","replyToId":"root-1","createdDateTime":"2026-11-28T10:00:00.395Z","messageType":"message","from":{"user":{"displayName":"Ada"}},"body":{"content":"<p>early reply</p>"}}]}`)
+				return
+			}
+			_, _ = io.WriteString(w, `{"value":[]}`)
+			return
+		}
+		_, _ = io.WriteString(w, `{"value":[{"id":"root-1","createdDateTime":"2026-11-28T10:00:00Z","messageType":"message","from":{"user":{"displayName":"Ada"}},"body":{"content":"<p>root</p>"}}]}`)
+	}))
+	t.Cleanup(srv.Close)
+
+	client, err := NewBearerClient(srv.URL, "teams-token", srv.Client())
+	if err != nil {
+		t.Fatalf("NewBearerClient: %v", err)
+	}
+	source, err := NewTeamsSource(client, "team-1", "19:chan@thread.tacv2")
+	if err != nil {
+		t.Fatalf("NewTeamsSource: %v", err)
+	}
+	batch, err := source.Fetch(context.Background(), "2026-11-28T09:59:00Z", 50)
+	if err != nil {
+		t.Fatalf("Fetch: %v", err)
+	}
+	if len(batch.Messages) != 2 {
+		t.Fatalf("messages = %+v, want the root and its reply", batch.Messages)
+	}
+	if batch.Messages[0].Ref != "root-1" || batch.Messages[1].Ref != "reply-1" {
+		t.Fatalf("order = %q,%q; want root-1 before reply-1", batch.Messages[0].Ref, batch.Messages[1].Ref)
+	}
+}
+
+// TestTeamsSourceKeepsMessageJustAfterTheCutoff pins that the cutoff is not
+// shifted: a message one nanosecond after it is still new.
+func TestTeamsSourceKeepsMessageJustAfterTheCutoff(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if strings.HasSuffix(r.URL.Path, "/replies") {
+			_, _ = io.WriteString(w, `{"value":[]}`)
+			return
+		}
+		_, _ = io.WriteString(w, `{"value":[{"id":"msg-1","createdDateTime":"2026-11-28T10:00:00.000000001Z","messageType":"message","body":{"content":"<p>x</p>"}}]}`)
+	}))
+	t.Cleanup(srv.Close)
+
+	client, err := NewBearerClient(srv.URL, "teams-token", srv.Client())
+	if err != nil {
+		t.Fatalf("NewBearerClient: %v", err)
+	}
+	source, err := NewTeamsSource(client, "team-1", "19:chan@thread.tacv2")
+	if err != nil {
+		t.Fatalf("NewTeamsSource: %v", err)
+	}
+	batch, err := source.Fetch(context.Background(), "2026-11-28T10:00:00Z", 50)
+	if err != nil {
+		t.Fatalf("Fetch: %v", err)
+	}
+	if len(batch.Messages) != 1 {
+		t.Fatalf("messages = %d, want the message one nanosecond after the cutoff", len(batch.Messages))
+	}
+}
