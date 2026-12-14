@@ -53,7 +53,7 @@ func newTeamsTestServer(t *testing.T) *teamsTestServer {
 
 		w.Header().Set("Content-Type", "application/json")
 		switch {
-		case strings.HasSuffix(r.URL.Path, "/messages/delta"):
+		case strings.HasSuffix(r.URL.Path, "/messages"):
 			// Graph returns newest-first in the initial listing. The tombstone
 			// and the system event must both be filtered out.
 			_, _ = io.WriteString(w, `{"value":[
@@ -91,7 +91,18 @@ func TestTeamsSourceFetchFiltersAndOrders(t *testing.T) {
 	srv := newTeamsTestServer(t)
 	source := newTeamsSourceForTest(t, srv)
 
-	batch, err := source.Fetch(context.Background(), "", 50)
+	// A first run only adopts a cutoff; it never turns history into tickets.
+	first, err := source.Fetch(context.Background(), "", 50)
+	if err != nil {
+		t.Fatalf("Fetch: %v", err)
+	}
+	if len(first.Messages) != 0 {
+		t.Fatalf("first run returned %d messages, want none", len(first.Messages))
+	}
+
+	// Just before the channel's oldest post: this page carries the tombstone
+	// and the system event, so it tests filtering, not the cutoff.
+	batch, err := source.Fetch(context.Background(), "2026-11-28T09:59:00Z", 50)
 	if err != nil {
 		t.Fatalf("Fetch: %v", err)
 	}
@@ -109,8 +120,8 @@ func TestTeamsSourceFetchFiltersAndOrders(t *testing.T) {
 	if batch.Messages[0].Author != "Ada" {
 		t.Errorf("author = %q, want Ada", batch.Messages[0].Author)
 	}
-	if !strings.HasSuffix(batch.Checkpoint, "/delta?token=abc") {
-		t.Errorf("checkpoint = %q, want the delta link", batch.Checkpoint)
+	if batch.Checkpoint != "2026-11-28T10:05:00Z" {
+		t.Errorf("checkpoint = %q, want the newest ingestable thread activity", batch.Checkpoint)
 	}
 }
 
@@ -126,27 +137,29 @@ func TestTeamsSourceFetchResumesFromCheckpoint(t *testing.T) {
 	if err != nil {
 		t.Fatalf("first Fetch: %v", err)
 	}
-	if !strings.HasSuffix(first.Checkpoint, "/delta?token=abc") {
-		t.Fatalf("checkpoint = %q, want the delta link", first.Checkpoint)
+	if first.Checkpoint == "" {
+		t.Fatal("first Fetch kept no cutoff")
 	}
 
 	resumed, err := source.Fetch(context.Background(), first.Checkpoint, 50)
 	if err != nil {
 		t.Fatalf("resumed Fetch: %v", err)
 	}
-	if resumed.Checkpoint != first.Checkpoint {
-		t.Errorf("resumed checkpoint = %q, want the cursor kept when Graph returns no next link", resumed.Checkpoint)
+	if resumed.Checkpoint < first.Checkpoint {
+		t.Errorf("resumed checkpoint = %q, want it not to move backwards from %q", resumed.Checkpoint, first.Checkpoint)
 	}
 
 	srv.mu.Lock()
 	defer srv.mu.Unlock()
-	if len(srv.requests) != 2 {
-		t.Fatalf("requests = %v, want a listing and a resume", srv.requests)
+	// Each tick lists the channel and re-checks replies, since a reply can land
+	// on an older root; a resume never falls back to a delta URL.
+	if len(srv.requests) != 6 {
+		t.Fatalf("requests = %v, want two listings with their reply checks", srv.requests)
 	}
-	if !strings.Contains(srv.requests[0], "/messages/delta") {
-		t.Errorf("first request = %q, want the channel delta listing", srv.requests[0])
+	if !strings.Contains(srv.requests[0], "/messages") || strings.Contains(srv.requests[0], "/delta") {
+		t.Errorf("first request = %q, want the channel messages listing", srv.requests[0])
 	}
-	if !strings.Contains(srv.requests[1], "/delta?token=abc") || strings.Contains(srv.requests[1], "/messages/delta") {
+	if !strings.Contains(srv.requests[3], "/messages") || strings.Contains(srv.requests[3], "/delta") {
 		t.Errorf("resume request = %q, want the stored cursor, not a fresh listing", srv.requests[1])
 	}
 }
@@ -223,8 +236,12 @@ func TestTeamsSourceRejectsPartialBinding(t *testing.T) {
 func TestTeamsSourceAttributesApplicationAuthor(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
+		if strings.HasSuffix(r.URL.Path, "/replies") {
+			_, _ = io.WriteString(w, `{"value":[]}`)
+			return
+		}
 		_, _ = io.WriteString(w, `{"value":[{
-			"id":"app-1","createdDateTime":"2026-11-28T10:00:00Z","messageType":"message",
+			"id":"app-1","createdDateTime":"2026-11-28T10:00:00Z","lastModifiedDateTime":"2026-11-28T10:00:00Z","messageType":"message",
 			"from":{"application":{"displayName":"Windshift Bot"}},
 			"body":{"contentType":"html","content":"<p>hi</p>"}
 		}],"@odata.deltaLink":"https://example.invalid/delta"}`)
@@ -239,7 +256,8 @@ func TestTeamsSourceAttributesApplicationAuthor(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewTeamsSource: %v", err)
 	}
-	batch, err := source.Fetch(context.Background(), "", 50)
+	// Just before the post, so this tests the filter, not the cutoff.
+	batch, err := source.Fetch(context.Background(), "2026-11-28T09:59:00Z", 50)
 	if err != nil {
 		t.Fatalf("Fetch: %v", err)
 	}
