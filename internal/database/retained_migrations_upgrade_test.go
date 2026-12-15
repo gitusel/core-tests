@@ -454,6 +454,10 @@ func TestCompactCatalogContainsExactlyRetainedMigrations(t *testing.T) {
 		"20260905_notification_delivery_keys",
 		"20260911_theme_logo_url",
 		"20260911_bdd_test_case_format",
+		"20260915_requirements",
+		"20260916_tests_link_type_page",
+		"20260916_test_coverage_requirement_types",
+		"20260916_requirement_typed_links",
 		"20260918_workspaces_personal_owner_uniqueness",
 		"20260918_kb_events",
 		"20260923_email_intake_rate_limit",
@@ -597,7 +601,15 @@ func TestCompactCatalogContainsExactlyRetainedMigrations(t *testing.T) {
 		"20261211_e2b_creation_id",
 		"20270101_saved_time_reports",
 		"20261213_theme_colors_favicon",
-	}
+		"20261213_workspace_agent_pr_trigger",
+		"20261214_requirement_demotion",
+		"20261214_requirement_key_segment",
+		"20261214_requirement_types",
+		"20261117_intake_graph_delta",
+		"20261118_teams_ticket_mapping",
+		"20261214_teams_thread_mapping_key",
+		"20261215_teams_channel_state",
+}
 
 	// A fork may carry migrations that upstream has not merged yet. They must
 	// append after the upstream catalog, never interleave with it: an install
