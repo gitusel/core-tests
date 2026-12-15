@@ -605,11 +605,7 @@ func TestCompactCatalogContainsExactlyRetainedMigrations(t *testing.T) {
 		"20261214_requirement_demotion",
 		"20261214_requirement_key_segment",
 		"20261214_requirement_types",
-		"20261117_intake_graph_delta",
-		"20261118_teams_ticket_mapping",
-		"20261214_teams_thread_mapping_key",
-		"20261215_teams_channel_state",
-}
+	}
 
 	// A fork may carry migrations that upstream has not merged yet. They must
 	// append after the upstream catalog, never interleave with it: an install
