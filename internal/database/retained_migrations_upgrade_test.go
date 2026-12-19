@@ -605,6 +605,18 @@ func TestCompactCatalogContainsExactlyRetainedMigrations(t *testing.T) {
 		"20261214_requirement_demotion",
 		"20261214_requirement_key_segment",
 		"20261214_requirement_types",
+		"20261215_saml_consumed_assertions",
+		"20261215_issue_comment_outbox",
+		"20261215_workspace_tests_navigation",
+		"20261215_notification_inbox_utc_timeline_index",
+		"20261216_action_capability_owner",
+		"20261216_action_credential_owner",
+		"20261216_performance_audit_indexes",
+		"20261216_remove_webhook_collection_scope",
+		"20261216_issue_sync_pending_backfill_index",
+		"20261216_issue_sync_progress",
+		"20261216_user_item_activity_recency",
+		"20261218_approval_trigger_nullable",
 	}
 
 	// A fork may carry migrations that upstream has not merged yet. They must
