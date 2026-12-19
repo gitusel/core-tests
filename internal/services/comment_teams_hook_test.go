@@ -31,17 +31,19 @@ func (r *recordingTeamsSync) count() int {
 	return len(r.bodies)
 }
 
-// waitCount polls because the mirror runs on the async comment-sync worker.
-func (r *recordingTeamsSync) waitCount(t *testing.T, want int) int {
+// waitIdle blocks until the comment-sync dispatcher has finished everything
+// queued so far, so a leaked enqueue cannot hide behind an already-correct count.
+func waitIdle(t *testing.T) {
 	t.Helper()
 	deadline := time.Now().Add(5 * time.Second)
 	for time.Now().Before(deadline) {
-		if r.count() == want {
-			return want
+		stats := CommentSyncStats()
+		if stats["active"] == 0 && stats["queued"] == stats["completed"]+stats["dropped"]+stats["panics"] {
+			return
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	return r.count()
+	t.Fatalf("comment sync dispatcher did not drain: %v", CommentSyncStats())
 }
 
 func TestCreateCommentMirrorsToTeamsOnlyForPublicComments(t *testing.T) {
@@ -63,7 +65,8 @@ func TestCreateCommentMirrorsToTeamsOnlyForPublicComments(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("create public comment: %v", err)
 	}
-	if got := rec.waitCount(t, 1); got != 1 {
+	waitIdle(t)
+	if got := rec.count(); got != 1 {
 		t.Fatalf("public comment mirrored %d times, want 1", got)
 	}
 
@@ -75,7 +78,8 @@ func TestCreateCommentMirrorsToTeamsOnlyForPublicComments(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("create private comment: %v", err)
 	}
-	if got := rec.waitCount(t, 1); got != 1 {
+	waitIdle(t)
+	if got := rec.count(); got != 1 {
 		t.Fatalf("private note mirrored, count=%d want 1", got)
 	}
 
@@ -87,7 +91,8 @@ func TestCreateCommentMirrorsToTeamsOnlyForPublicComments(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("create imported comment: %v", err)
 	}
-	if got := rec.waitCount(t, 1); got != 1 {
+	waitIdle(t)
+	if got := rec.count(); got != 1 {
 		t.Fatalf("imported comment mirrored, count=%d want 1", got)
 	}
 }
