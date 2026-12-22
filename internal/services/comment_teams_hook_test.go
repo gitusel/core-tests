@@ -39,7 +39,7 @@ func waitIdle(t *testing.T) {
 	deadline := time.Now().Add(5 * time.Second)
 	for time.Now().Before(deadline) {
 		stats := CommentSyncStats()
-		if stats["active"] == 0 && stats["queued"] == stats["completed"]+stats["dropped"]+stats["panics"] {
+		if stats["active"] == 0 && stats["queued"] == stats["completed"] {
 			return
 		}
 		runtime.Gosched()
