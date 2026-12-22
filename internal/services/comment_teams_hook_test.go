@@ -4,6 +4,7 @@ package services
 
 import (
 	"context"
+	"runtime"
 	"sync"
 	"testing"
 	"time"
@@ -41,7 +42,7 @@ func waitIdle(t *testing.T) {
 		if stats["active"] == 0 && stats["queued"] == stats["completed"]+stats["dropped"]+stats["panics"] {
 			return
 		}
-		time.Sleep(10 * time.Millisecond)
+		runtime.Gosched()
 	}
 	t.Fatalf("comment sync dispatcher did not drain: %v", CommentSyncStats())
 }
@@ -84,9 +85,9 @@ func TestCreateCommentMirrorsToTeamsOnlyForPublicComments(t *testing.T) {
 	}
 
 	if _, err := svc.Create(CreateCommentParams{
-		ItemID:   itemID,
-		AuthorID: data.UserID,
-		Content:  "imported comment",
+		ItemID:        itemID,
+		AuthorID:      data.UserID,
+		Content:       "imported comment",
 		EventMetadata: itemevents.Metadata{ActorKind: "integration", ActorRef: "teams", SourceKind: "teams"},
 	}); err != nil {
 		t.Fatalf("create imported comment: %v", err)
